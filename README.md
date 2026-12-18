@@ -8,8 +8,7 @@
 
 ## 下载就能用（不需要装 Python）
 
-1. 点右侧 **Releases** → 最新版本 → 下载 `Voyager-1.0.0-win64.zip`（约 89 MB）
-   直达链接：`../../releases/latest`
+1. 直接点这个链接下载：**https://github.com/bina88278/Project-Golden-Record/releases/latest/download/Voyager-1.0.0-win64.zip** （约 89 MB，不需要 GitHub 账号）
 2. 解压到任意目录（**整个文件夹一起解压，`_internal` 目录必须和 `Voyager.exe` 待在一起**）
 3. 双击 `Voyager.exe`，等几秒窗口就出来了
 
