@@ -1,0 +1,62 @@
+{
+  "china": [
+    {
+      "id": "naoc-2p16-telescope-2017",
+      "url": "https://nao.cas.cn/qtsb/202203/W020220330637994758951.jpg",
+      "full": "https://nao.cas.cn/qtsb/202203/W020220330637994758951.jpg",
+      "title": "兴隆观测基地 2.16 米望远镜",
+      "label": "国家天文台",
+      "link": "https://nao.cas.cn/qtsb/202203/t20220330_6416213.html",
+      "kind": "observatory",
+      "credit": "中国科学院国家天文台"
+    }
+  ],
+  "nasa": [
+    {
+      "id": "PIA04230",
+      "url": "https://images-assets.nasa.gov/image/PIA04230/PIA04230~medium.jpg",
+      "full": "https://images-assets.nasa.gov/image/PIA04230/PIA04230~large.jpg",
+      "title": "Whirlpool Galaxy",
+      "label": "NASA",
+      "link": "https://images.nasa.gov/details/PIA04230",
+      "kind": "space",
+      "credit": "NASA / Hubble Space Telescope"
+    }
+  ],
+  "eso": [
+    {
+      "id": "_MG_0007-CC",
+      "url": "https://cdn.eso.org/images/screen/_MG_0007-CC.jpg",
+      "full": "https://cdn.eso.org/images/large/_MG_0007-CC.jpg",
+      "title": "3.6 metres under the sky",
+      "label": "ESO",
+      "link": "https://www.eso.org/public/images/_MG_0007-CC/",
+      "kind": "observatory",
+      "credit": "Sangku Kim / ESO"
+    }
+  ],
+  "hubble": [
+    {
+      "id": "hubble_earth",
+      "url": "https://cdn.esahubble.org/archives/images/screen/hubble_earth.jpg",
+      "full": "https://cdn.esahubble.org/archives/images/large/hubble_earth.jpg",
+      "title": "Hubble Space Telescope over Earth",
+      "label": "ESA/Hubble",
+      "link": "https://esahubble.org/images/hubble_earth/",
+      "kind": "spacecraft",
+      "credit": "NASA / ESA"
+    }
+  ],
+  "naoj": [
+    {
+      "id": "20180220-ishigaki",
+      "url": "https://www.nao.ac.jp/contents/gallery/2018/20180220-ishigaki-940.jpg",
+      "full": "https://www.nao.ac.jp/contents/gallery/2018/20180220-ishigaki-2000.jpg",
+      "title": "VERA 石垣岛观测局与夏季银河",
+      "label": "国立天文台",
+      "link": "https://www.nao.ac.jp/gallery/weekly/2018/20180220-ishigaki.html",
+      "kind": "observatory",
+      "credit": "花山秀和 / 国立天文台"
+    }
+  ]
+}

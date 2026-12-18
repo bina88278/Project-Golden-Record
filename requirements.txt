@@ -1,0 +1,5 @@
+flask>=3.0
+musicdl>=2.12
+requests>=2.31
+pywebview>=5.0
+pythonnet>=3.0

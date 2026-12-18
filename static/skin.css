@@ -1,0 +1,781 @@
+/* ==========================================================================
+   播放器皮肤层（skin.css）
+   作用：覆盖 style.css 里那套原始的“液态玻璃播放栏”，换成小行星带版式。
+   规则：本文件在 style.css 之后加载，所以同优先级的选择器天然生效，
+        不再靠 !important 抢层级；同一选择器只出现一次，属性合并到一处。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 播放栏外框：全宽贴底，横向三段（歌名 / 控制+进度 / 歌词），无边框无圆角
+   -------------------------------------------------------------------------- */
+:root{--player-h:96px}
+
+.player{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  grid-template-columns:none;
+  position:fixed;left:0;right:0;bottom:0;height:96px;padding:0 46px;
+  border-radius:0;border:0;box-shadow:none;background:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  opacity:1;transform:translateY(0);
+  transition:opacity 1.15s cubic-bezier(.22,.61,.36,1),transform 1.15s cubic-bezier(.22,.61,.36,1)}
+.player > *{position:relative;z-index:2}
+
+/* 未加载任何歌曲：整条播放栏隐形，开始播放后缓慢浮现 */
+.player[data-empty="true"]{opacity:0;transform:translateY(16px);pointer-events:none}
+.player[data-empty="true"] .np-cover{display:none}
+.player[data-empty="true"] .np-center{opacity:1;pointer-events:auto}
+.player[data-empty="true"] .np-right{opacity:1}
+
+/* 椭圆暗场：从播放栏向上升起、放射状散开，没有任何硬边 */
+.player::before{content:"";position:absolute;left:-6%;right:-6%;top:-112px;bottom:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(58% 156px at 50% 100%,
+      rgba(4,5,7,.97) 0%,rgba(4,5,7,.95) 32%,rgba(4,5,7,.88) 48%,rgba(4,5,7,.74) 62%,
+      rgba(4,5,7,.52) 76%,rgba(4,5,7,.30) 88%,rgba(4,5,7,.14) 96%,rgba(4,5,7,0) 100%),
+    linear-gradient(180deg,rgba(4,5,7,0) 0%,rgba(4,5,7,.26) 54%,rgba(4,5,7,.52) 100%)}
+
+/* 小行星带画布：左右用径向遮罩收口，避免在窗口两边切断 */
+#belt{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none;
+  -webkit-mask-image:radial-gradient(46% 120% at 50% 104%,#000 0 54%,rgba(0,0,0,.5) 78%,transparent 100%);
+  mask-image:radial-gradient(46% 120% at 50% 104%,#000 0 54%,rgba(0,0,0,.5) 78%,transparent 100%)}
+
+/* --------------------------------------------------------------------------
+   2. 左侧：歌名 + 歌手
+   -------------------------------------------------------------------------- */
+.player .np-left{flex:1 1 0;display:flex;align-items:center;gap:12px;min-width:0;
+  max-width:calc(50% - 244px);overflow:hidden}
+.player .np-text{display:flex;align-items:baseline;gap:6px;white-space:nowrap;min-width:0;
+  max-width:100%;overflow:hidden;
+  transition:transform .36s cubic-bezier(.22,.82,.28,1),opacity .24s ease}
+.player .np-title{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:13.5px;color:#fff;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  flex:0 1 auto;min-width:0}
+.player .np-artist{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:12.5px;color:#9a9a9a;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  flex:0 1 auto;min-width:0}
+.player .np-artist::before{content:"- ";color:#7d7d7d}
+
+/* --------------------------------------------------------------------------
+   3. 中间：上一首 / 播放键 / 下一首，下面一行是时间 + 进度条
+   -------------------------------------------------------------------------- */
+.player .np-center{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);width:460px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:3;
+  transition:transform .36s cubic-bezier(.22,.82,.28,1),opacity .26s ease}
+
+.player .transport{display:flex;align-items:center;gap:20px}
+.player .transport .t-btn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.player .transport .t-btn:hover{transform:scale(1.06)}
+/* 播放键去掉底图，只留图标，图标由 is-playing 类切换 */
+.t-btn.play{width:auto;height:auto;padding:0;background:none;border-radius:0;box-shadow:none}
+
+.player img.ui-ic{height:16px;width:auto;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.player img.ic-play{height:30px;width:auto;display:block;pointer-events:none;-webkit-user-drag:none}
+.player img.vol-ic{height:17px}
+.player img[hidden],.player svg[hidden]{display:none}
+
+.player #playBtn .ic-play{display:block}
+.player #playBtn .ic-pause{display:none}
+.player #playBtn.is-playing .ic-play{display:none}
+.player #playBtn.is-playing .ic-pause{display:block}
+
+/* 时间 + 进度条 */
+.player .seek{display:flex;align-items:center;gap:10px;width:100%;max-width:none}
+.player .seek-track{flex:1;height:3px;background:rgba(255,255,255,.16);border-radius:2px;position:relative;cursor:pointer}
+.player .seek-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff;border-radius:2px}
+.player .seek-knob{position:absolute;left:0;top:50%;width:7px;height:7px;border-radius:50%;background:#fff;
+  transform:translate(-50%,-50%)}
+.player .time{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:12px;line-height:1;color:#b9b9b9;min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+.player .np-title,.player .np-artist,.player .time,.player .np-lyric{text-shadow:0 1px 3px rgba(0,0,0,.9)}
+
+/* 「添加」键停在左侧时间正上方、喇叭停在右侧时间正上方；两颗一样大、一样高，
+   横向中心分别对准各自下方的时间文字 */
+.player .seek-side{position:relative;display:flex;align-items:center;justify-content:center;width:40px;flex:0 0 40px}
+.player .seek-side>.side-btn,.player .seek-side>.vol{position:absolute;left:50%;bottom:calc(100% + 5px);
+  transform:translateX(-50%);width:28px;height:28px;display:grid;place-items:center;border-radius:50%;
+  color:rgba(255,255,255,.80);cursor:pointer;background:none;border:0;padding:0;
+  transition:color .2s ease,background .2s ease}
+.player .seek-side>.side-btn:hover,.player .seek-side>.vol:hover{color:#fff;background:rgba(255,255,255,.10)}
+.player .seek-side>.side-btn svg{width:18px;height:18px}
+.player .seek-side>.vol .vol-icon{width:18px;height:18px}
+/* 静音：喇叭图标本身不动，只在喇叭口（图标右侧那道弧的位置）点一个红色小叉，
+   和 QQ 音乐一致；声波弧线自然收起，音量值原样留着，再点一下就回到刚才的响度 */
+.player .vol.is-muted .vol-arc{opacity:0}
+.player .vol.is-muted::before{content:'×';position:absolute;left:50%;top:50%;
+  transform:translate(2.6px,-50%);font-size:9px;line-height:1;font-weight:700;
+  color:rgba(224,70,56,.96);pointer-events:none;
+  text-shadow:0 0 3px rgba(0,0,0,.45)}
+
+/* --------------------------------------------------------------------------
+   4. 音量：喇叭按钮 + 弧形音量轮（从喇叭右侧展开）
+   -------------------------------------------------------------------------- */
+.player .vol{position:relative;width:32px;height:32px;display:grid;place-items:center;
+  color:rgba(255,255,255,.78);cursor:pointer}
+.player .vol-arc{transition:opacity .2s ease}
+.player .vol:hover .vol-arc{opacity:0}
+
+.vol-dial{position:absolute;left:6px;top:50%;width:120px;height:120px;
+  transform:translateY(-50%) scale(.26);transform-origin:10px center;
+  opacity:0;pointer-events:none;
+  transition:transform .34s cubic-bezier(.2,.75,.3,1),opacity .2s ease}
+.player .vol:hover .vol-dial,.player .vol.open .vol-dial{opacity:1;transform:translateY(-50%) scale(1);pointer-events:auto}
+.player .seek-side>.vol .vol-dial{left:0;right:auto;transform-origin:12px center}
+.vol-dial svg{display:block;overflow:visible}
+.dial-track{fill:none;stroke:rgba(255,255,255,.18);stroke-width:6;stroke-linecap:round}
+.dial-level{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;transition:stroke-dasharray .08s linear}
+.dial-knob{fill:#fff;filter:drop-shadow(0 0 3px rgba(0,0,0,.5))}
+
+/* --------------------------------------------------------------------------
+   5. 右侧：两行滚动歌词 + 固定在歌词块最右端的专辑小封面
+   -------------------------------------------------------------------------- */
+.player .np-right{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:flex-end;
+  padding-right:42px;transition:opacity .42s ease}
+.player .np-lyric{width:420px;max-width:100%;height:52px;display:flex;flex-direction:column;
+  justify-content:center;gap:2px;text-align:right;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000 12%,#000 88%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000 12%,#000 88%,rgba(0,0,0,0) 100%)}
+.player .ly-line{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:15px;line-height:20px;font-weight:500;color:#f4f4f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:transform .34s cubic-bezier(.4,0,.2,1),opacity .3s ease,font-size .34s ease,color .3s ease}
+.player .ly-line.dim{font-size:13px;font-weight:400;color:rgba(255,255,255,.42)}
+
+/* 播放键永远压在最上层：歌词即使想铺过来也只在它右边 */
+.player .np-center{z-index:3}
+.player .np-right{z-index:2}
+
+/* 控制键在位时，歌词块右端不动、左端收到按键右侧；播放键收起时才铺满整条 */
+.player:not(.ctrl-hidden) .np-right{flex:0 1 auto}
+.player:not(.ctrl-hidden) .np-lyric{flex:0 1 auto;
+  width:clamp(190px,calc(50vw - 340px),720px);max-width:clamp(190px,calc(50vw - 340px),720px)}
+
+/* 一句放不下时：从句首极快滑到句尾，滑完就停在句尾那几个字上（位移由 JS 直接写 transition，终态锁死） */
+.player .ly-line>.ly-in{display:inline-block;white-space:nowrap;vertical-align:top}
+
+/* 封面脱离左侧歌名行，绝对定位到歌词块最右端，垂直居中 */
+.player .np-cover{position:absolute;left:auto;right:22px;top:50%;bottom:auto;margin:0;
+  transform:translateY(-50%);transition:opacity .3s ease}
+.player .np-cover-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:30px;height:30px;display:none;place-items:center;border:0;padding:0;
+  background:rgba(8,9,12,.62);color:#fff;cursor:pointer;border-radius:50%;pointer-events:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.player .np-cover-play .cg-pause{display:none}
+.player .np-cover-play.is-playing .cg-play{display:none}
+.player .np-cover-play.is-playing .cg-pause{display:block}
+
+/* 指针不在播放栏里：中路组件下沉、歌名退回；封面始终停在歌词块最右端（不随 --park 平移） */
+.player.ctrl-hidden .np-center{transform:translate(-50%,134%);opacity:0;pointer-events:none}
+.player.ctrl-hidden .np-text{transform:translateY(150%);opacity:0;pointer-events:none}
+.player.ctrl-hidden .np-cover:hover .np-cover-play{display:grid;pointer-events:auto}
+
+/* --------------------------------------------------------------------------
+   6. 沉浸模式：封面与歌词放大到页面中央，星带保持
+   -------------------------------------------------------------------------- */
+.immersive{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;
+  align-items:center;justify-content:center;overflow:hidden;transition:opacity .42s ease}
+.immersive[hidden]{display:none}
+.immersive::before{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .46s ease;
+  background:radial-gradient(62% 56% at 50% 46%,rgba(2,3,5,.88) 0%,rgba(2,3,5,.74) 42%,
+    rgba(2,3,5,.36) 68%,rgba(2,3,5,0) 88%)}
+.immersive.leaving::before{opacity:0}
+.immersive .im-stage{position:relative;z-index:1}
+/* 封面 + 歌词整排铺开：歌词吃掉封面以外剩下的宽度，两边都留出对齐的余量 */
+.im-stage{display:flex;align-items:center;justify-content:center;gap:60px;
+  width:100%;max-width:1640px;box-sizing:border-box;padding:0 clamp(28px,9.5vw,150px)}
+
+.im-cover{width:min(26.6vh,40vw);aspect-ratio:1/1;border-radius:0;overflow:hidden;background:#0b0d10;
+  box-shadow:0 40px 90px rgba(0,0,0,.66),0 0 0 1px rgba(255,255,255,.06);
+  pointer-events:auto;cursor:pointer;will-change:transform,opacity;flex:0 0 auto}
+.im-cover img{width:100%;height:100%;object-fit:cover;display:block}
+
+.im-lyrics{flex:1 1 auto;min-width:0;max-width:min(68vw,1160px);height:58vh;position:relative;overflow:hidden;pointer-events:none;
+  will-change:transform,opacity;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000 15%,#000 85%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000 15%,#000 85%,rgba(0,0,0,0) 100%)}
+.im-track{position:absolute;left:0;right:0;top:50%;will-change:transform;
+  transition:transform .62s cubic-bezier(.25,.8,.3,1)}
+/* 歌词专用字族：只声明「常规」这一个字重，于是浏览器手里没有粗体可切，
+   请求 700 时只能走「合成加粗」——把字形轮廓整体膨胀后重新光栅化，
+   边缘仍是原生抗锯齿、颜色与字芯同源（QQ 音乐桌面歌词就是这条路）。
+   好处：字宽不变，所以加粗绝不会改变断行和行距。 */
+@font-face{font-family:"VoyagerInk";
+  src:local("Microsoft YaHei"),local("MicrosoftYaHei"),local("微软雅黑");
+  font-weight:400;font-style:normal;font-display:swap}
+/* 歌词层级：当前句清晰放大，下一句轻虚，其余重虚；字号/字重/颜色/对齐/虚化都由沉浸设置驱动 */
+.im-line{font-family:"VoyagerInk","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:calc(21px * var(--im-k,1));line-height:1.5;font-weight:var(--im-w,400);
+  padding:8px 0;color:rgba(255,255,255,.38);text-shadow:0 2px 12px rgba(0,0,0,.9);
+  filter:blur(var(--im-b-other,2.1px));opacity:.42;cursor:pointer;pointer-events:auto;
+  transition:color .45s ease,opacity .45s ease,filter .45s ease,margin .45s ease,transform .45s cubic-bezier(.22,.8,.28,1)}
+.im-line:hover:not(.on){transform:translateX(3px)}
+/* 这句在当前句字号下会折成两行：提前把它的格子撑成两行，等它变成当前句时不再突变 */
+.im-line.wrap2{display:flex;flex-direction:column;justify-content:center}
+.im-line:hover:not(.on){color:rgba(255,255,255,.72);filter:blur(.4px);opacity:.85}
+/* 当前句不再改字号，改成整句放大：字号一致 → 同一句永远折成同样的行、行距也恒定，
+   眼前这句只是「长起来」，不会重新排版，也不会把整列顶开。
+   倍率取 1.18 而不是更大，是为了放大后字形仍在行盒的留白里，
+   与上下句的视觉空隙和普通行几乎一样（不会出现「这句贴着下一句」）；
+   倍率由内容宽度决定（长句收着放，保证永远一行）。
+   放大后字形多占的高度用等量外边距补回去，所以眼前这句跟上下句的空隙
+   和别的行严格一样，唱过、没唱、正在唱的间隔看起来都是同一档 */
+.im-line.on{transform:scale(var(--on-scale,1.18));transform-origin:center;
+  margin:calc((var(--on-scale,1.18) - 1) * 0.75em) 0;
+  font-weight:var(--im-w-on,400);
+  -webkit-text-stroke:var(--im-stroke,0px) currentColor;
+  color:var(--im-color,#fff);filter:blur(0);opacity:1;
+  text-shadow:0 2px 12px rgba(0,0,0,.82)}
+/* 字号的从小到大保留（未唱小、唱到大）；跳跃感由"槽位提前按当前句高度撑好"解决：
+   每句的高度在进歌词页时就算成它当上当前句时的高度，放大时只在格子内部重排，整列不动 */
+.im-line.near{color:rgba(255,255,255,.78);font-weight:var(--im-w-near,400);
+  filter:blur(var(--im-b-near,.7px));opacity:.8}
+.im-line.dim{color:rgba(255,255,255,.42);filter:blur(var(--im-b-other,2.1px))}
+/* 「译」打开的译文：挂在原句下面，小一号、暗一档 */
+.im-sub{display:block;font-size:.6em;font-weight:400;line-height:1.35;letter-spacing:.2px;
+  color:rgba(255,255,255,.5);margin-top:2px;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.im-line.on .im-sub{color:rgba(255,255,255,.72)}
+
+/* 顶栏标志与搜索框：进入沉浸向上收起，退出时带过渡滑回 */
+.topbar .brand,.topbar .search{transition:opacity .45s ease,transform .62s cubic-bezier(.22,.8,.28,1),
+  border-color .2s,box-shadow .2s}
+body.immersive-on .brand{transform:translateY(-190%);opacity:0;pointer-events:none}
+body.immersive-on .search{transform:translate(-50%,-190%);opacity:0;pointer-events:none}
+
+/* 结果区、来源栏：过渡定义在基础状态上，进出沉浸都是渐变 */
+.results-wrap,.placeholder,.sourcebar{transition:opacity .52s ease,transform .66s cubic-bezier(.22,.8,.28,1)}
+body.immersive-on .results-wrap,
+body.immersive-on .placeholder{opacity:0;transform:translateY(18px) scale(.985);pointer-events:none}
+body.immersive-on .sourcebar{opacity:0;transform:translateY(10px);pointer-events:none}
+
+/* 沉浸时播放栏里的小封面、歌词、歌名让位给中间的大图 */
+body.immersive-on .player .np-cover,
+body.immersive-on .player .np-right,
+body.immersive-on .player .np-text{opacity:0;pointer-events:none}
+body.immersive-on .immersive{pointer-events:auto}
+
+/* ---------- 6.5 沉浸模式：可调字号/字重/颜色/对齐/虚化，全屏弱放大 ---------- */
+.immersive{--im-size:1;--im-scale:1;--im-k:calc(var(--im-scale) * var(--im-size));
+  --im-w:400;--im-w-on:700;--im-w-near:700;--im-color:#fff;--im-b-other:2.1px;--im-b-near:.42px}
+/* 全屏：像 QQ 音乐/网易云的全屏歌词页那样整块铺开，不是把窗口画面等比缩小放在中间 */
+body.immersive-fs .immersive{--im-scale:1.45}
+/* 全屏：封面收小一点、舞台更宽，把省下来的横向空间全给歌词，
+   字数一行能放下更多，折行少、槽位矮，整列看起来才不空 */
+body.immersive-fs .im-stage{gap:84px;padding:0 clamp(32px,7vw,160px);max-width:min(94vw,2000px)}
+body.immersive-fs .im-cover{width:min(44vh,23vw);border-radius:0}
+body.immersive-fs .im-lyrics{max-width:min(68vw,1560px);height:64vh}
+body.immersive-fs .im-neon{height:56%;filter:blur(34px)}
+/* 虚化四档：增强 / 标准 / 减弱 / 关闭（正在唱的一句永远清晰） */
+.immersive[data-blur="strong"]{--im-b-other:5.2px;--im-b-near:1.9px}
+.immersive[data-blur="strong"] .im-line.dim{opacity:.3}
+.immersive[data-blur="strong"] .im-line.near{opacity:.62}
+.immersive[data-blur="reduce"]{--im-b-other:1.05px;--im-b-near:.28px}
+.immersive[data-blur="off"]{--im-b-other:0px;--im-b-near:0px}
+.immersive[data-blur="off"] .im-line.dim{opacity:.34}
+/* 颜色 */
+.immersive[data-color="red"]{--im-color:#ff5757}
+.immersive[data-color="orange"]{--im-color:#ff9a3d}
+.immersive[data-color="yellow"]{--im-color:#ffd83d}
+.immersive[data-color="green"]{--im-color:#57e08a}
+.immersive[data-color="cyan"]{--im-color:#3fe0e0}
+.immersive[data-color="blue"]{--im-color:#66a9ff}
+.immersive[data-color="purple"]{--im-color:#b98cff}
+.immersive[data-color="rainbow"] .im-line.on{color:transparent;
+  background:linear-gradient(90deg,#ff9d9d,#ffe98a,#8df7bd,#74f4f4,#95caff,#dcb8ff,#ff9d9d);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;animation:imRainbow 9s linear infinite;
+  filter:blur(0) saturate(1.32) brightness(1.02)}
+/* 译文/搜来的歌词挂在当前句下面：颜色要自己给，否则会被渐变文字设成透明只剩描边 */
+.im-line .im-sub{-webkit-text-fill-color:currentColor;-webkit-text-stroke:0}
+/* 发光：紧贴字形的一圈亮边——两层 3px 叠出亮边，再补 7.5px 的余光；不往字心糊，不出毛边。
+   加粗的同色层排在前面（贴字），发光排后面（更外），所以粗细怎么变光都绕在最外面 */
+.immersive[data-glow="on"] .im-line.on{text-shadow:
+  var(--im-ink, 0 0 0 currentColor),
+  0 0 3px var(--im-glow-1,rgba(255,255,255,.92)),
+  0 0 3px var(--im-glow-1,rgba(255,255,255,.92)),
+  0 0 7.5px var(--im-glow-2,rgba(255,255,255,.5)),
+  0 2px 12px rgba(0,0,0,.82)}
+/* 渐变字是透明填充，黑投影会从字心里透出来，整行发脏不通透；改成 drop-shadow 只落在字外 */
+.immersive[data-color="rainbow"] .im-line.on{text-shadow:none;
+  filter:blur(0) saturate(1.32) brightness(1.02) drop-shadow(0 2px 6px rgba(0,0,0,.55))}
+/* 渐变字的发光同样用 drop-shadow，沿字形边缘往外发 */
+.immersive[data-glow="on"][data-color="rainbow"] .im-line.on{text-shadow:none;
+  filter:blur(0) saturate(1.5) brightness(1.03)
+    drop-shadow(0 0 1.5px rgba(255,255,255,.42))
+    drop-shadow(0 0 1.5px rgba(255,255,255,.42))
+    drop-shadow(0 0 3.8px rgba(255,255,255,.22))
+    drop-shadow(0 2px 6px rgba(0,0,0,.55))}
+@keyframes imRainbow{from{background-position:0% 50%}to{background-position:220% 50%}}
+/* 对齐 */
+.immersive[data-align="left"] .im-line{text-align:left}
+.immersive[data-align="center"] .im-line{text-align:center}
+.immersive[data-align="right"] .im-line{text-align:right}
+/* 专辑封面开关 */
+.immersive[data-cover="off"] .im-cover{display:none}
+.immersive[data-cover="off"] .im-lyrics{max-width:min(78vw,1240px)}
+
+/* 右下角控件：只有字，没有圆垫底；鼠标在歌词附近晃才浮出来 */
+.im-tools{position:absolute;right:26px;bottom:112px;display:flex;gap:17px;align-items:flex-end;
+  --im-drop:2px;
+  z-index:4;pointer-events:none;opacity:0;transform:translateY(6px);
+  transition:opacity .3s ease,transform .3s ease}
+.im-tools.show{opacity:1;transform:none;pointer-events:auto}
+.im-tool{position:relative;border:0;background:none;padding:0;margin:0;cursor:pointer;
+  color:rgba(255,255,255,.66);text-shadow:0 1px 8px rgba(0,0,0,.7);
+  transition:color .16s ease,background .18s ease,border-color .18s ease,transform .12s ease,opacity .16s ease;
+  font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:20px;line-height:1}
+.im-tool:hover{color:#fff}
+.im-tool:active{transform:scale(.94)}
+.im-tool.on{color:#f2dca8}
+/* T：衬线 T，右下角挂一颗小金球，球底与 T 底齐平、球左侧贴住 T */
+.im-tool.im-t{display:flex;align-items:flex-end;gap:0;font-size:20px;padding-bottom:0;line-height:1}
+.im-tool.im-t b{font-weight:400;display:block;letter-spacing:0;line-height:1}
+.im-tool .t-ball{position:relative;width:11px;height:11px;border-radius:50%;background:#d8a63a;color:#201503;
+  display:block;font-size:0;line-height:0;text-shadow:none;margin-left:-5px;margin-bottom:3px;flex:0 0 auto;
+  box-shadow:0 1px 3px rgba(0,0,0,.4)}
+/* 加减号改成画出来的两条，几何居中，不受字体基线影响 */
+.im-tool .t-ball::before,.im-tool .t-ball::after{content:"";position:absolute;left:50%;top:50%;
+  background:#201503;border-radius:.6px}
+.im-tool .t-ball::before{width:6px;height:1.5px;margin:-0.75px 0 0 -3px}
+.im-tool .t-ball::after{width:1.5px;height:6px;margin:-3px 0 0 -0.75px;display:none}
+.im-tool[data-im="plus"] .t-ball::after{display:block}
+/* I：本身不加粗，悬停弹出一条喇叭口的扇形条，下细上粗，直观表示字重 */
+.im-w-wrap{position:relative;display:flex;align-items:flex-end}
+.im-tool.im-i{font-size:20px;font-weight:400;padding:0}
+.im-w-pop{position:absolute;left:50%;bottom:100%;transform:translateX(-50%) translateY(4px) scale(.96);
+  padding:0 0 9px;background:none;box-shadow:none;
+  opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;z-index:6}
+.im-w-wrap:hover .im-w-pop,.im-w-pop.hold{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.w-inner{width:24px;padding:9px 4px 8px;border-radius:7px;background:rgba(14,13,16,.86);
+  box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.09)}
+/* 扇形条：上宽下窄，像喇叭口；金色填充高度＝当前字重 */
+.w-wedge{position:relative;width:16px;height:64px;margin:0 auto;cursor:pointer;
+  clip-path:polygon(0 0,100% 0,57% 100%,43% 100%);background:rgba(255,255,255,.24);
+  transition:background .2s ease}
+.w-wedge:hover{background:rgba(255,255,255,.36)}
+.w-wedge .w-fill{position:absolute;left:0;right:0;bottom:0;height:50%;background:#d8a63a}
+/* 调节条底部那个尖头，指向下面的 I */
+.w-caret{position:absolute;left:50%;bottom:2px;margin-left:-4px;width:0;height:0;
+  border-left:4px solid transparent;border-right:4px solid transparent;
+  border-top:7px solid rgba(14,13,16,.86)}
+/* 译 / 词：圆角小方细线框，高度跟左边的 T / I 一样高，字上下左右都居中，选中填金色 */
+.im-tool.im-tr,.im-tool.im-ly{width:var(--im-box,15px);height:var(--im-box,15px);
+  display:flex;align-items:center;justify-content:center;padding:0;
+  font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-size:12.5px;line-height:1;
+  border:1.1px solid rgba(255,255,255,.45);border-radius:2.5px;color:rgba(255,255,255,.72);
+  text-shadow:none;margin-bottom:var(--im-drop,0);
+  transition:color .18s ease,background .18s ease,border-color .18s ease}
+.im-tool.im-tr:hover,.im-tool.im-ly:hover{border-color:rgba(255,255,255,.85);color:#fff}
+.im-tool.im-tr.on,.im-tool.im-ly.on{background:#d8a63a;border-color:#d8a63a;color:#1a1103;text-shadow:none}
+.im-tool.im-tr.busy,.im-tool.im-ly.busy{opacity:.5}
+/* ⋯ 用细线小圆框住，三点横向贴紧居中 */
+.im-tool.im-more{width:var(--im-box,15px);height:var(--im-box,15px);border-radius:50%;border:1px solid currentColor;
+  display:flex;align-items:center;justify-content:center;gap:1.5px;padding:0;margin-bottom:var(--im-drop,0)}
+.im-tool.im-more i{width:2.4px;height:2.4px;border-radius:50%;background:currentColor;display:block}
+
+/* 霓虹：贴着画面上沿，左右铺满，自上而下渐隐；6 秒一个来回 */
+.im-neon{position:absolute;left:-8%;right:-8%;top:-10%;height:80%;z-index:0;
+  pointer-events:none;opacity:0;transition:opacity 1.05s ease;filter:blur(28px);
+  background:
+    radial-gradient(30% 40% at 2% 0%,rgba(124,92,255,.7),rgba(124,92,255,0) 76%),
+    radial-gradient(38% 58% at 28% 0%,rgba(124,92,255,.74),rgba(124,92,255,0) 72%),
+    radial-gradient(34% 54% at 62% 0%,rgba(255,88,168,.6),rgba(255,88,168,0) 74%),
+    radial-gradient(42% 50% at 48% 2%,rgba(64,200,255,.5),rgba(64,200,255,0) 72%),
+    radial-gradient(30% 42% at 99% 0%,rgba(255,120,90,.56),rgba(255,120,90,0) 76%);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.66) 46%,rgba(0,0,0,0) 94%);
+  mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.66) 46%,rgba(0,0,0,0) 94%);
+  animation:neonDrift 3s ease-in-out infinite alternate}
+.immersive[data-effect="neon"] .im-neon{opacity:1}
+@keyframes neonDrift{
+  0%{transform:translateX(-5%) scaleX(1)}
+  50%{transform:translateX(2%) scaleX(1.06)}
+  100%{transform:translateX(7%) scaleX(1.01)}
+}
+
+/* 沉浸模式下把窗口栏提到最上层，否则按钮点不到 */
+body.immersive-on .windowbar{z-index:30}
+/* 全屏时窗口栏 3 秒后自己收起来，鼠标移到屏幕上沿再出来 */
+.windowbar{transition:opacity .38s ease,transform .45s cubic-bezier(.22,.8,.28,1)}
+body.fs-chrome-hide .windowbar{opacity:0;transform:translateY(-130%);pointer-events:none}
+/* 全屏键全局常驻 */
+#fsBtn{display:grid}
+/* 沉浸模式里不显示「播放歌单」 */
+.topbar .hero-copy{transition:transform .7s cubic-bezier(.22,.8,.28,1) 0s,opacity .38s ease}
+body.immersive-on .hero-copy{opacity:0;pointer-events:none}
+/* 主页进全屏 3 秒后仍留在全屏：搜索栏往上收，标识和播放歌单往左收（「正在播放」留着不撤） */
+body.fs-home-hide .topbar .search{transform:translateY(-190%);opacity:0;pointer-events:none}
+body.fs-home-hide .topbar .brand .brand-stage{transform:translateX(-170%);opacity:0}
+body.fs-home-hide .topbar .brand .brand-word{transform:translate(-300px,40px);opacity:0}
+body.fs-home-hide .topbar .hero-copy{transform:translateX(-160%);opacity:0;pointer-events:none}
+/* 窗口模式的主页同样待遇：3 秒不动，搜索栏往上收，标识和播放歌单往左收（「正在播放」留着不撤） */
+body.home-idle:not(.immersive-on) .topbar .search{transform:translateY(-190%);opacity:0;pointer-events:none}
+body.home-idle:not(.immersive-on) .topbar .brand .brand-stage{transform:translateX(-170%);opacity:0}
+body.home-idle:not(.immersive-on) .topbar .brand .brand-word{transform:translate(-300px,40px);opacity:0}
+body.home-idle:not(.immersive-on) .topbar .hero-copy{transform:translateX(-160%);opacity:0;pointer-events:none}
+/* 全屏下的主页/搜索页弱比例放大（只在非沉浸时） */
+body.fs-mode:not(.immersive-on) .topbar,
+body.fs-mode:not(.immersive-on) .results-wrap,
+body.fs-mode:not(.immersive-on) .player{zoom:1.11}
+.settings-sub{font-family:var(--font-b);font-size:11.5px;letter-spacing:.4px;color:var(--muted-2);
+  margin:12px 0 6px}
+/* 设置分组：一条细线把「主页 / 播放 / 沉浸模式」隔开，全部平铺，不折叠 */
+.set-group{padding:2px 0 6px}
+.set-group+.set-group{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+.set-group-title{font-family:var(--font-b);font-size:12px;letter-spacing:1.2px;color:rgba(255,255,255,.52);
+  margin-bottom:4px}
+
+/* --------------------------------------------------------------------------
+   7. 设置面板：固定在视口正中，不受父级布局影响
+   -------------------------------------------------------------------------- */
+.settings{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:24px}
+.settings[hidden]{display:none}
+.settings-card{margin:auto;left:auto;top:auto;right:auto;bottom:auto;
+  position:relative;max-height:84vh;overflow-y:auto}
+.settings-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 14px;
+  margin-top:10px;border-radius:10px;background:rgba(255,255,255,.06);color:#f2f2f2;font-size:13.5px;
+  cursor:pointer;border:0;text-align:left}
+.settings-row:hover{background:rgba(255,255,255,.12)}
+.settings-row input[type=checkbox]{width:16px;height:16px;accent-color:#1ed760;cursor:pointer;flex:0 0 auto}
+
+/* 顶栏设置齿轮：加大点击区域 */
+.win-btn#setBtn{width:34px;height:26px}
+
+/* ---------- 9. 左上品牌：图标放大、字更细更大 ---------- */
+img.brand-mark{width:96px;height:96px}
+.brand-text h1{font-weight:500;font-size:26px;letter-spacing:.8px}
+
+/* 搜索键：用金唱片上的金色 */
+.search button{background:#b78925;color:#170f00}
+.search button:hover{filter:brightness(1.1)}
+
+/* ---------- 10. 播放键：金唱片皮肤（暂停静止、播放自转） ---------- */
+.player #playBtn.t-btn.play{position:relative;width:46px;height:46px;padding:0;border-radius:50%;
+  background:none;overflow:hidden;display:grid;place-items:center;box-shadow:0 3px 16px rgba(0,0,0,.5)}
+/* 原版整碟不裁边（保留最外圈边缘），只是按 184px 重采样并锐化，46px 下刻线与中心标签更实 */
+.player #playBtn.t-btn.play::before{content:'';position:absolute;inset:0;border-radius:50%;
+  background:
+    linear-gradient(108deg,rgba(255,255,255,.12) 4%,rgba(255,255,255,0) 36%,rgba(0,0,0,.12) 68%,rgba(255,255,255,.08) 96%),
+    url("/static/golden_record_btn.png") center/100% no-repeat;
+  z-index:0;animation:voySpin 10s linear infinite;animation-play-state:paused;will-change:transform}
+.player #playBtn.t-btn.play.is-playing::before{animation-play-state:running}
+@keyframes voySpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+/* 暂停/播放都不用图标：静止碟面＝暂停，中心标签在转＝播放中 */
+.player #playBtn .ic-play,.player #playBtn .ic-pause{display:none}
+/* ---------- 11. 品牌：直接播用户做的 GIF 帧序列，天线当 V，下面接歌名/歌手 ---------- */
+.brand{position:relative;align-items:center;gap:0}
+/* 帧画布：149x114，雪碧图 16 列 x 10 行，唱片直径 76px
+   雪碧图放进内层 .brand-frames，靠 transform 挪位置（合成层搬运，不触发重绘） */
+.brand-stage{position:relative;width:149px;height:114px;flex:0 0 149px;overflow:hidden;
+  contain:paint;transition:transform .62s cubic-bezier(.22,.8,.28,1),opacity .42s ease}
+.brand-frames{position:absolute;left:0;top:0;width:2384px;height:1140px;pointer-events:none;
+  background-image:url(/static/brand_sprite.png);background-repeat:no-repeat;background-position:0 0;
+  will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
+/* 文字层改成绝对定位：静止时与唱片中心齐平，播放时上移去接探测器、右侧让位 */
+.brand-text{position:relative;width:0;height:114px}
+.brand-word{position:absolute;left:0;top:0;white-space:nowrap;font-weight:500;font-size:30px;line-height:30px;letter-spacing:.3px;color:#fff;
+  transform:translate(-46px,55.6px);
+  transition:transform .7s cubic-bezier(.22,.8,.28,1) 0s,opacity .42s ease}
+.brand.is-playing .brand-word{transform:translate(-32px,40px);
+  transition:transform .7s cubic-bezier(.22,.8,.28,1) .5s,opacity .42s ease}
+.brand-word .bw-v{display:inline-block;opacity:1;transition:opacity .45s ease 0s}
+.brand.is-playing .brand-word .bw-v{opacity:0;
+  transition:opacity .9s cubic-bezier(.4,0,.75,1) .25s}
+.brand-meta{position:absolute;left:0;top:0;width:340px;display:flex;flex-direction:column;gap:6px;
+  transform:translate(-32px,139.4px);opacity:0;pointer-events:none;
+  transition:opacity .35s ease 0s}
+/* 位置固定，只做淡入淡出，不再跟字标一起位移 */
+.brand.meta-on .brand-meta{opacity:1;pointer-events:auto;cursor:pointer;
+  transition:opacity .4s ease .05s}
+/* 沿用「播放歌单」原来的样式：粗白 24px，层级低于 30.7px 的大标题 */
+.brand-meta .np-title{font-size:24px;line-height:1.24;font-weight:500;color:#fff;letter-spacing:.2px;
+  max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand-meta .np-lead{color:#a7a1b8}
+.brand-meta .np-artist{font-size:15px;line-height:1.2;font-weight:400;color:#9a9a9a;letter-spacing:.2px;
+  max-width:345px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 落位后唱片中心标签持续旋转＝正在播放（暂停/退场时停下并隐藏） */
+.brand-stage .brand-label{position:absolute;left:37.16px;top:52.41px;width:36.45px;height:36.45px;
+  border-radius:50%;background:url(/static/brand_label.png) 0 0/100% 100% no-repeat;
+  opacity:0;pointer-events:none;transition:opacity .2s linear;
+  animation:voySpin 10s linear infinite;animation-play-state:paused}
+.brand.meta-on .brand-stage .brand-label{opacity:1;animation-play-state:running}
+/* ---------- 12. 搜索栏右对齐，给左边品牌区腾地方 ---------- */
+.topbar .search{left:auto;right:18px;top:103.4px;transform:none;width:min(700px,58vw)}
+
+
+/* ---------- 13. 结果页左对齐搜索栏 + 左侧播放歌单 ---------- */
+.results-wrap{display:flex;gap:26px;padding:0 18px 30px;overflow:hidden;align-items:stretch}
+.main-col{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.main-scroll{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:transparent transparent}
+.main-scroll:hover{scrollbar-color:rgba(255,255,255,.20) transparent}
+.main-scroll::-webkit-scrollbar{width:9px}
+.main-scroll::-webkit-scrollbar-track{background:transparent}
+.main-scroll::-webkit-scrollbar-thumb{background:transparent;border-radius:99px;border:3px solid transparent;background-clip:padding-box}
+.main-scroll:hover::-webkit-scrollbar-thumb{background:rgba(255,255,255,.20);background-clip:padding-box}
+body:not(.lib-on) .main-scroll{display:none}
+body.lib-on .results-wrap{padding-right:18px;justify-content:flex-end}
+body.lib-on .main-col{flex:0 0 auto;width:calc(min(700px,58vw) + 9px);margin-right:-9px}
+/* 结果栏顶部标题：跟左边「播放歌单」同一行、同字号 */
+.main-head{height:34px;flex:0 0 auto;display:flex;align-items:center}
+.main-head[hidden]{display:none}
+body:not(.lib-on) .main-head{display:none}
+.main-title{font-family:var(--font-d,'Space Grotesk',sans-serif);font-size:17px;font-weight:600;color:#f2f2f2;
+  letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 主页 ↔ 歌单：用标题字体的放大/缩小做过渡，歌单栏本身直接切换 */
+@keyframes libTitleOut{from{transform:scale(1.55);opacity:0}to{transform:none;opacity:1}}
+body:not(.lib-on) .hero-copy .hero-title{animation:libTitleOut .46s cubic-bezier(.22,.8,.28,1) both}
+/* 歌单栏：搜索后从左侧空出来的地方长出来 */
+.queue-col{display:none;flex:0 0 auto;width:min(400px,32vw);min-height:0;flex-direction:column;
+  border:0;border-radius:0;padding:0;overflow:hidden;cursor:pointer;
+  background:linear-gradient(180deg,rgba(22,18,30,0) 0,rgba(22,18,30,0) 34px,rgba(22,18,30,.60) 34px,rgba(22,18,30,.48) 46%,rgba(22,18,30,.30) 68%,rgba(22,18,30,.11) 88%,rgba(22,18,30,0) 100%)}
+body.lib-on .queue-col{display:flex;flex:1 1 auto;width:auto;max-width:620px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 58%,rgba(0,0,0,.62) 80%,rgba(0,0,0,.18) 94%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 58%,rgba(0,0,0,.62) 80%,rgba(0,0,0,.18) 94%,rgba(0,0,0,0) 100%)}
+.queue-head{display:flex;align-items:center;gap:8px;height:34px;padding:0;flex:0 0 auto}
+.queue-title{font-family:var(--font-d,'Space Grotesk',sans-serif);font-size:17px;font-weight:600;color:#f2f2f2;
+  letter-spacing:.4px;transform-origin:left center}
+body.lib-on .queue-title{animation:libTitleIn .46s cubic-bezier(.22,.8,.28,1) both}
+@keyframes libTitleIn{from{transform:scale(1.95);opacity:0}
+  55%{opacity:1}
+  to{transform:none;opacity:1}}
+.queue-list{list-style:none;flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;cursor:default;
+  padding:8px 8px 6px;scrollbar-width:thin;scrollbar-color:transparent transparent}
+.queue-col:hover .queue-list{scrollbar-color:rgba(255,255,255,.18) transparent}
+.queue-list::-webkit-scrollbar{width:9px}
+.queue-list::-webkit-scrollbar-track{background:transparent}
+.queue-list::-webkit-scrollbar-thumb{background:transparent;border-radius:99px;border:3px solid transparent;background-clip:padding-box}
+.queue-col:hover .queue-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);background-clip:padding-box}
+.q-row{display:flex;align-items:center;gap:10px;padding:6px 8px;min-height:68px;border-radius:0;cursor:grab;transition:background .14s;
+  -webkit-user-select:none;user-select:none;-webkit-user-drag:none;touch-action:none}
+.q-row:hover{background:rgba(255,255,255,.05)}
+.q-row.dragging{opacity:.62;cursor:grabbing;background:rgba(216,166,58,.10);box-shadow:inset 3px 0 0 rgba(216,166,58,.55)}
+body.q-dragging .q-row{cursor:grabbing}
+body.q-dragging{-webkit-user-select:none;user-select:none}
+.q-row.dragging:hover{background:transparent}
+.q-cover img{-webkit-user-drag:none;pointer-events:none}
+.q-row.playing{background:rgba(183,137,37,.13);box-shadow:inset 3px 0 0 #d8a63a}
+.q-cover{width:46px;height:46px;border-radius:9px;overflow:hidden;flex:0 0 auto;background:#241f31}
+.q-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.q-text{min-width:0;flex:1 1 auto}
+.q-text .name{font-size:16px;color:#eae6f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-text .artist{font-size:13.5px;color:#8a82a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.q-del{flex:0 0 auto;width:22px;height:22px;border-radius:50%;color:#6d6683;font-size:12px;line-height:1;
+  opacity:0;transition:opacity .14s,background .14s}
+.q-row:hover .q-del{opacity:1}
+.q-del:hover{background:rgba(255,255,255,.09);color:#eae6f3}
+/* 歌单行：下载 / 已下载（无边框，已下载时右下角一颗金色对勾小球） */
+.q-dl{position:relative;flex:0 0 auto;width:22px;height:22px;margin-right:8px;display:grid;place-items:center;
+  background:none;border:0;padding:0;color:#8f87a6;opacity:0;cursor:pointer;transition:color .15s,opacity .14s}
+.q-row:hover .q-dl{opacity:1}
+.q-dl:hover{color:#f2eefb}
+.q-dl > svg{width:16px;height:16px;display:block}
+.q-dl .dot{position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#d8a63a;
+  color:#1a1622;display:none;place-items:center;line-height:0}
+.q-dl .dot svg{width:7px;height:7px;display:block}
+.q-dl.on{color:#e9e3f5}
+.q-dl.on .dot{display:grid}
+.q-dl.busy{opacity:.45;pointer-events:none}
+
+/* 已下载按键的右键菜单 */
+.dl-menu{position:fixed;z-index:60;min-width:172px;padding:6px;background:#221c2e;
+  box-shadow:0 14px 34px rgba(0,0,0,.55);
+  -webkit-animation:dlMenuIn .12s ease both;animation:dlMenuIn .12s ease both}
+.dl-menu[hidden]{display:none}
+.dl-menu button{display:block;width:100%;padding:8px 10px;background:none;border:0;text-align:left;
+  font-size:12.5px;color:#ded8ec;cursor:pointer;transition:background .12s,color .12s}
+.dl-menu button:hover{background:rgba(255,255,255,.07);color:#fff}
+@keyframes dlMenuIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.queue-empty{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;font-size:13px;color:#8a82a3;text-align:center;line-height:1.7;padding-bottom:20px}
+.queue-empty span{font-size:11.5px;color:#5f5879}
+.queue-empty[hidden]{display:none}
+/* 首页大标题兼歌单开关：不带框，直接点字 */
+.hero-copy{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+/* 主页标题：挂到顶栏里做成绝对定位，叠在「正在播放」块正上方并左对齐 */
+.topbar .hero-copy{position:absolute;left:133px;top:148px;margin:0;z-index:4;
+  transition:transform .7s cubic-bezier(.22,.8,.28,1) 0s}
+/* 跟着 Voyager 字标一起右上移（+14px, -15.6px），延迟与字标一致，视觉上同步滑动 */
+body:has(.brand.is-playing) .topbar .hero-copy{transform:translate(14px,-15.6px);
+  transition:transform .7s cubic-bezier(.22,.8,.28,1) .5s}
+body.lib-on .hero-copy{display:none}
+.hero-copy .hero-title{cursor:pointer;transition:opacity .16s,transform .16s}
+/* 标题字宽对齐 Voyager 字标宽度（122.8px）：4 个汉字 × 30.7px */
+.topbar .hero-copy .hero-title{font-size:30.7px;line-height:1.25;letter-spacing:0;font-weight:500;color:#fff;margin:0}
+.hero-copy .hero-title:hover{opacity:.82}
+.hero-copy .hero-title:active{transform:scale(.985)}
+/* 进了歌单/结果页，右边什么都不留 */
+body.lib-on .placeholder{display:none}
+/* 窄列里收掉专辑/大小两列，否则网格比列还宽，＋ 会被挤到画面外 */
+body.lib-on .results-head,body.lib-on .row{grid-template-columns:52px minmax(0,1fr) 64px 82px 104px}
+body.lib-on .col-album,body.lib-on .col-size,
+body.lib-on .r-album,body.lib-on .r-size{display:none}
+/* ＋ 常显，一眼能看到怎么加歌 */
+.row .r-act{opacity:1}
+.row .r-act .a-play,.row .r-act .a-dl{opacity:0;pointer-events:none;transition:opacity .15s}
+.row:hover .r-act .a-play,.row:hover .r-act .a-dl{opacity:1;pointer-events:auto}
+.row .r-act .a-add{color:#c99a34}
+.row .r-act .a-add.on{color:#5FE3C0}
+/* 结果行里的 ＋ 加入歌单 */
+.r-act .a-add{color:#b78925}
+.r-act .a-add.on{color:#5FE3C0}
+/* 主页模式只看首页，结果留在歌单开关后面 */
+body:not(.lib-on) #results{display:none}
+.results-empty{padding:24px 14px;font-size:13.5px;color:#8a82a3}
+.results-empty[hidden]{display:none}
+/* 两栏整体比原来矮三分之一，并且沉到底、底部贴着播放栏上沿 */
+body.lib-on .results-wrap{align-items:flex-end}
+body.lib-on .queue-col,body.lib-on .main-col{height:calc(100vh * .52);
+  margin-bottom:calc(86px + 12px + 10px)}
+/* ---------- 14. 加歌状态配色 + 播放态统一金黄 ---------- */
+.row .r-act .a-add.on,.r-act .a-add.on{color:#6b6579}
+.row .r-act .a-add.on:hover,.r-act .a-add.on:hover{color:#8d869b}
+.row.playing{background:linear-gradient(90deg,rgba(216,166,58,.15),rgba(216,166,58,.03));
+  box-shadow:inset 3px 0 0 #d8a63a}
+.row.playing .r-title .name{color:#f2d494}
+.row.playing .r-title .artist{color:#c6a56b}
+.row.playing .r-cover .eq i{background:#e6bb63}
+.row.playing .r-dur,.row.playing .r-src .tag{color:#c6a56b}
+
+/* 搜索时没解析出播放地址的那条：灰着留在列表里，点一下再现场死磕 */
+.row.dead{cursor:default}
+.row.dead .r-cover img,.row.dead .r-title .name{opacity:.5;filter:grayscale(.65)}
+.row.dead .r-title .artist{opacity:.45}
+.row.dead .r-album,.row.dead .r-dur,.row.dead .r-size{opacity:.4}
+.row.dead .r-src .tag{color:#6d6779;border-color:#3a3547}
+.row.dead:hover{background:var(--ink-2)}
+.row.dead:hover .r-title .name{opacity:.72}
+.row.dead .r-act .a-play{border:0}
+.row.dead.busy .r-title .name{opacity:.8;animation:deadPulse 1.2s ease-in-out infinite}
+.row.dead.busy .r-src .tag{color:#c9a75a;border-color:#6b5a34}
+@keyframes deadPulse{0%,100%{opacity:.45}50%{opacity:.95}}
+
+/* 搜索栏里的一键清空：鼠标进到搜索栏才出来，紧贴「搜索」左边 */
+.search .search-clear{display:grid;place-items:center;width:27px;height:27px;padding:0;border:none;
+  border-radius:50%;background:none;color:var(--muted);cursor:pointer;flex:0 0 auto;
+  opacity:0;transform:scale(.82);pointer-events:none;
+  transition:opacity .16s ease,transform .16s ease,background .16s ease,color .16s ease}
+.search:hover .search-clear{opacity:1;transform:none;pointer-events:auto}
+.search .search-clear:active{transform:scale(.9)}
+.search .search-clear:hover{background:rgba(255,255,255,.13);color:#fff;filter:none}
+
+
+/* 全屏/退出全屏：窗口换尺寸那一帧的顿挫用一层极淡的压暗盖住，内容靠 transform 缩放长到满屏 */
+#fsVeil{position:fixed;inset:0;z-index:70;background:#05060a;opacity:0;pointer-events:none;
+  transition:opacity .09s ease;will-change:opacity}
+#fsVeil.on{opacity:.55}
+#fsVeil.out{transition:opacity .34s ease}
+.im-stage{will-change:transform}
+/* 全屏切换的那 0.2 秒里，主页照片墙（靠 100vh 定位）会闪进新视口，先按下去 */
+body.fs-nasa-off .placeholder .nasa{visibility:hidden;opacity:0}
+/* ---------- 影像馆 / 壁纸 ---------- */
+.wall-wide{width:min(880px,93vw)!important}
+.wall-wide .settings-body{max-height:min(74vh,660px);overflow-y:auto;scrollbar-width:thin}
+.wall-tabs{margin:2px 0 12px}
+.wall-body{display:flex;flex-direction:column;gap:10px}
+.wall-note{font-size:12px;line-height:1.65;color:var(--muted-2)}
+.wall-shelf{display:flex;flex-direction:column;gap:6px}
+.wall-folder{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  padding:9px 12px;border-radius:9px;background:var(--ink-2);border:1px solid rgba(255,255,255,.07);
+  font-size:12.5px;color:var(--text);transition:background .16s,border-color .16s}
+.wall-folder:hover,.wall-folder.open{background:var(--ink-4);border-color:rgba(255,255,255,.13)}
+.wall-folder-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wall-folder-count{font-family:var(--font-m);font-size:10.5px;color:var(--muted-2);flex:0 0 auto}
+.wall-shelf-body{display:flex;flex-direction:column;gap:8px;padding:2px 0 10px}
+.wall-shelf-note{font-size:11px;color:var(--muted-2);letter-spacing:.2px}
+.wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.wall-tile{position:relative;display:block;padding:0;border-radius:8px;overflow:hidden;
+  background:var(--ink-2);border:1px solid rgba(255,255,255,.07);cursor:pointer;text-align:left}
+.wall-tile img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;
+  transition:transform .3s,filter .2s;filter:saturate(.96) brightness(.94)}
+.wall-tile:hover img{transform:scale(1.05);filter:saturate(1.05) brightness(1)}
+.wall-tile.on{outline:2px solid var(--mint);outline-offset:-2px}
+.wall-tile-name{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 5px;font-size:9.5px;
+  line-height:1.25;color:#fff;max-height:48%;overflow:hidden;
+  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.72))}
+.wall-star{position:absolute;right:5px;top:4px;font-size:12px;line-height:1;color:rgba(255,255,255,.55);
+  text-shadow:0 1px 3px rgba(0,0,0,.7);transition:color .15s,transform .15s}
+.wall-star:hover{transform:scale(1.2)}
+.wall-star.on{color:#ffd45e}
+.wall-del{position:absolute;left:5px;top:4px;font-size:11px;color:rgba(255,255,255,.6);
+  width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.42);transition:color .15s,background .15s}
+.wall-del:hover{color:#fff;background:rgba(220,60,60,.8)}
+.wall-action{margin:2px 0 4px;padding:9px 14px;border-radius:9px;font-size:12.5px;color:var(--text);
+  background:var(--ink-2);border:1px solid rgba(255,255,255,.1);width:fit-content;transition:background .16s}
+.wall-action:hover{background:var(--ink-4)}
+.wall-slider{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin:6px 0}
+.wall-slider input[type=range]{flex:1;accent-color:var(--mint)}
+.wall-slider b{font-family:var(--font-m);font-size:11px;color:var(--text);min-width:38px;text-align:right}
+.wall-status{margin-top:8px;font-size:11.5px;color:var(--muted-2);min-height:14px}
+
+/* 壁纸图层 */
+.wall-bg-2{z-index:-3}
+.wall-veil{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:0;transition:opacity .5s ease}
+body.wall-dark .wall-veil{background:#000;opacity:var(--wall-dark,.55)}
+body.wall-glass .wall-veil{background:#fff;opacity:var(--wall-glass,.55)}
+body.wall-glass .app-bg{filter:blur(26px) saturate(1.05) brightness(.9);transform:scale(1.07)}
+.wall-edge{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s ease}
+body.wall-glass .wall-edge{opacity:1}
+.wall-edge:before{content:'';position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.24) 14px,rgba(255,255,255,0) 30px),
+    linear-gradient(0deg,rgba(255,255,255,.5),rgba(255,255,255,.2) 14px,rgba(255,255,255,0) 30px),
+    linear-gradient(90deg,rgba(255,255,255,.45),rgba(255,255,255,.18) 14px,rgba(255,255,255,0) 28px),
+    linear-gradient(270deg,rgba(255,255,255,.45),rgba(255,255,255,.18) 14px,rgba(255,255,255,0) 28px);
+  filter:blur(9px)}
+
+/* 主页右键菜单 */
+.wall-menu{position:fixed;z-index:90;display:none;flex-direction:column;min-width:150px;padding:5px;
+  border-radius:10px;background:rgba(24,24,26,.94);border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 18px 44px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.wall-menu.on{display:flex}
+.wall-menu button{text-align:left;padding:8px 11px;border-radius:7px;font-size:12.5px;color:var(--text);transition:background .13s}
+.wall-menu button:hover{background:var(--ink-4)}
+
+/* 切换影像的轻提示 */
+.wall-toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,8px);z-index:80;
+  padding:9px 16px;border-radius:20px;font-size:12px;color:#fff;pointer-events:none;
+  background:rgba(20,20,22,.82);border:1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  opacity:0;transition:opacity .25s,transform .25s}
+.wall-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 液态玻璃：把界面切成浅色玻璃主题，文字转深色，四周留渐变毛玻璃 */
+body.wall-glass{--text:#111114;--muted:#4b4b53;--muted-2:#6b6b74;
+  --ink-2:rgba(0,0,0,.045);--ink-4:rgba(0,0,0,.085);
+  --line:rgba(0,0,0,.10);--line-2:rgba(0,0,0,.16)}
+body.wall-glass .brand-name,body.wall-glass .hero-title,body.wall-glass .hero-copy h2,
+body.wall-glass .queue-title,body.wall-glass .main-title{color:#111114!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.55)}
+body.wall-glass .wall-veil{background:linear-gradient(180deg,#fbfbfd,#eef0f3)}
+body.wall-glass .wall-edge:before{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.5) 10px,rgba(255,255,255,.18) 20px,rgba(255,255,255,0) 34px),
+    linear-gradient(0deg,rgba(255,255,255,.9),rgba(255,255,255,.45) 10px,rgba(255,255,255,.16) 20px,rgba(255,255,255,0) 34px),
+    linear-gradient(90deg,rgba(255,255,255,.9),rgba(255,255,255,.45) 10px,rgba(255,255,255,.16) 20px,rgba(255,255,255,0) 32px),
+    linear-gradient(270deg,rgba(255,255,255,.9),rgba(255,255,255,.45) 10px,rgba(255,255,255,.16) 20px,rgba(255,255,255,0) 32px);
+  filter:blur(7px)}
+body.wall-glass .app-bg{filter:blur(30px) saturate(1.15) brightness(1.06)}
+body.wall-glass .app-bg-veil{opacity:.28}
+body.wall-glass .brand{filter:drop-shadow(0 2px 12px rgba(0,0,0,.5)) drop-shadow(0 0 2px rgba(0,0,0,.35))}
+body.wall-glass .hero-title{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+body.wall-glass .app-topblur{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 55%,rgba(255,255,255,0))}
+body.wall-glass .wall-edge:after{content:'';position:absolute;inset:0;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),
+             inset 0 0 30px 10px rgba(255,255,255,.55),
+             inset 0 0 60px 22px rgba(255,255,255,.3);
+  border-radius:2px}
+/* 玻璃模式下，弹层/播放器/列表仍用深色底，保持浅色文字 */
+body.wall-glass .settings,body.wall-glass .settings-card,body.wall-glass .wall-menu,
+body.wall-glass .player,body.wall-glass .dl-drawer,body.wall-glass .lyrics-panel,
+body.wall-glass .results,body.wall-glass .queue-col,body.wall-glass .main-col{
+  --text:#f3f3f6;--muted:#b9b9c2;--muted-2:#8d8d97;
+  --ink-2:rgba(255,255,255,.06);--ink-4:rgba(255,255,255,.12);
+  --line:rgba(255,255,255,.1);--line-2:rgba(255,255,255,.18)}
+body.wall-glass .settings-card{background:linear-gradient(180deg,#1b1b1b,#141414)}
+body.wall-glass .settings-head{color:#f3f3f6}
+/* 影像册平铺：国家标签 */
+.wall-tile{position:relative}
+.wall-tile-tag{position:absolute;left:6px;top:6px;padding:1px 7px;border-radius:999px;
+  background:rgba(10,10,12,.62);color:#f2f2f6;font-size:10px;letter-spacing:.04em;
+  backdrop-filter:blur(6px);pointer-events:none}
+/* 影像册：先露 7 张，其余折叠 */
+.wall-more,.wall-fold-btn{align-self:center;margin:14px auto 4px;display:block}
+.wall-fold{display:flex;flex-direction:column}

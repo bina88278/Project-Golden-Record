@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voyager</title>
+<link rel="icon" href="/static/voyager.ico" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css?v=35">
+<link rel="stylesheet" href="/static/skin.css?v=173">
+</head>
+<body>
+<div class="app-bg" id="appBg" aria-hidden="true"></div>
+<div class="app-bg-veil" aria-hidden="true"></div>
+<div class="app-topblur" aria-hidden="true"></div>
+<div class="windowbar" id="windowBar">
+  <div class="windowbar-drag"></div>
+  <div class="windowbar-btns">
+    <button class="win-btn" id="setBtn" type="button" aria-label="设置" title="设置"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <button class="win-btn" id="fsBtn" type="button" aria-label="全屏" title="全屏"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 2.1h4v4"/><path d="M13.9 2.1 9.4 6.6"/><path d="M6.1 13.9h-4v-4"/><path d="M2.1 13.9 6.6 9.4"/></svg></button>
+    <button class="win-btn" data-win="min" aria-label="最小化" title="最小化"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+    <button class="win-btn win-close" data-win="close" aria-label="关闭" title="关闭"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="brand" id="brandHome" style="cursor:pointer">
+    <span class="brand-stage" id="brandStage" aria-hidden="true"><span class="brand-frames" id="brandFrames"></span><span class="brand-label"></span></span>
+    <div class="brand-text">
+      <div class="brand-word"><span class="bw-v">V</span>oyager</div>
+      <div class="brand-meta">
+        <span class="np-title"><span class="np-lead">正在播放：</span><span class="np-name" id="brandTitle"></span></span>
+        <span class="np-artist" id="brandArtist"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-copy" id="heroCopy">
+    <h2 class="hero-title" id="heroLibTitle" role="button" tabindex="0">播放歌单</h2>
+  </div>
+
+  <form class="search" id="searchForm" autocomplete="off">
+    <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="searchInput" type="text" placeholder="搜索歌曲、艺人…" spellcheck="false">
+    <button type="button" class="search-clear" id="searchClear" aria-label="清空搜索" title="清空">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+    </button>
+    <button type="submit" id="searchBtn">搜索</button>
+  </form>
+</header>
+
+<div class="settings" id="settings" hidden>
+  <div class="settings-card">
+    <div class="settings-head">
+      <span>设置</span>
+      <button type="button" id="settingsClose" aria-label="关闭设置">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="set-group" id="wallGroup">
+        <div class="set-group-title">影像馆</div>
+        <div class="wall-tabs chips" id="wallTabs"></div>
+        <div class="wall-body" id="wallBody"></div>
+        <div class="wall-status" id="wallStatus" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="set-group">
+        <div class="set-group-title">播放</div>
+        <div class="settings-sub">音乐源</div>
+        <div class="chips" id="chips"></div>
+        <label class="settings-row" id="rememberSrcRow"><span>启动时沿用上次的音乐源</span><input type="checkbox" id="rememberSrc" checked></label>
+        <div class="settings-sub">播放模式</div>
+        <div class="chips" id="modeChips"></div>
+        <button type="button" class="settings-row" id="settingsDl"><span>下载列表</span><span>›</span></button>
+      </div>
+
+      <div class="set-group" id="immSectionTitle">
+        <div class="set-group-title">沉浸模式</div>
+        <div class="settings-sub">歌词样式</div>
+        <div class="chips" id="immColors"></div>
+        <div class="settings-sub">边缘发光</div>
+        <div class="chips" id="immGlow"></div>
+        <div class="settings-sub">歌词对齐</div>
+        <div class="chips" id="immAlign"></div>
+        <div class="settings-sub">虚化效果</div>
+        <div class="chips" id="immBlur"></div>
+        <div class="settings-sub">专辑封面</div>
+        <div class="chips" id="immCover"></div>
+        <div class="settings-sub">动态效果</div>
+        <div class="chips" id="immEffect"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<span class="sr-only" id="searchStatus"></span>
+
+<main class="results-wrap">
+  <aside class="queue-col" id="queuePanel">
+    <div class="queue-head" id="queueHead" title="点击回到主页">
+      <span class="queue-title">播放歌单</span>
+    </div>
+    <ul class="queue-list" id="queueList"></ul>
+    <div class="queue-empty" id="queueEmpty"></div>
+  </aside>
+
+  <div class="main-col" id="mainCol">
+  <div class="main-head" id="mainHead" hidden><span class="main-title" id="mainTitle"></span></div>
+  <div class="main-scroll" id="mainScroll">
+  <div class="results-head" id="resultsHead" hidden>
+    <span class="col col-cover"></span>
+    <span class="col col-title">曲目</span>
+    <span class="col col-album">专辑</span>
+    <span class="col col-dur">时长</span>
+    <span class="col col-size">大小</span>
+    <span class="col col-src">来源</span>
+    <span class="col col-act"></span>
+  </div>
+  <ul class="results" id="results"></ul>
+  <div class="results-empty" id="resultsEmpty" hidden></div>
+  </div>
+
+  <div class="placeholder" id="placeholder">
+    <section class="nasa" id="nasaWall" hidden>
+      <div class="nasa-grid" id="nasaGrid"></div>
+      <div class="nasa-more" id="nasaMore"></div>
+    </section>
+  </div>
+  </div>
+</main>
+
+<!-- Lyrics panel -->
+<aside class="lyrics-panel" id="lyricsPanel">
+  <div class="lyrics-head">
+    <span>歌词</span>
+    <button id="lyricsClose" aria-label="关闭歌词">✕</button>
+  </div>
+  <div class="lyrics-scroll" id="lyricsScroll"></div>
+</aside>
+
+<!-- Downloads drawer -->
+<aside class="dl-drawer" id="dlDrawer">
+  <div class="dl-head">
+    <span>下载</span>
+    <button id="dlClose" aria-label="关闭下载面板">✕</button>
+  </div>
+  <ul class="dl-list" id="dlList"></ul>
+</aside>
+
+<div class="immersive" id="immersive" hidden>
+  <div class="im-neon" id="imNeon" aria-hidden="true"></div>
+  <div class="im-stage">
+    <div class="im-cover" id="imCover" title="点击任意空白处退出沉浸"></div>
+    <div class="im-lyrics" id="imLyrics"><div class="im-track"></div></div>
+  </div>
+  <div class="im-tools" id="imTools">
+    <button class="im-tool im-t" data-im="minus" type="button" title="减小歌词字号"><b>T</b><i class="t-ball">−</i></button>
+    <button class="im-tool im-t" data-im="plus" type="button" title="增大歌词字号"><b>T</b><i class="t-ball">+</i></button>
+    <div class="im-w-wrap" id="imWwrap">
+      <div class="im-w-pop" id="imWpop">
+        <div class="w-inner" id="wInner">
+          <div class="w-wedge" id="wRail"><div class="w-fill" id="wFill"></div></div>
+        </div>
+        <i class="w-caret"></i>
+      </div>
+      <button class="im-tool im-i" data-im="weight" type="button" title="歌词字重">I</button>
+    </div>
+    <button class="im-tool im-tr" data-im="translate" type="button" title="翻译歌词">译</button>
+    <button class="im-tool im-ly" data-im="lyric" type="button" title="重新搜索歌词">词</button>
+    <button class="im-tool im-more" data-im="more" type="button" title="沉浸模式设置"><i></i><i></i><i></i></button>
+  </div>
+</div>
+<!-- Now playing bar -->
+<footer class="player" id="player" data-empty="true">
+  <canvas id="belt" aria-hidden="true"></canvas>
+  <div class="np-left">
+    <div class="np-text">
+      <div class="np-title" id="npTitle">未在播放</div>
+      <div class="np-artist" id="npArtist">选择一首歌开始</div>
+    </div>
+  </div>
+
+  <div class="np-center">
+    <div class="transport">
+      <button id="prevBtn" class="t-btn" aria-label="上一首"><img class="ui-ic" src="/static/ui/prev.png" alt="上一首"></button>
+      <button id="playBtn" class="t-btn play" aria-label="播放/暂停">
+        <svg class="ic-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.4 4.6v14.8L20 12z" fill="currentColor"/></svg>
+        <svg class="ic-pause" viewBox="0 0 24 24" width="24" height="24"><path d="M7.8 5.4h3.4v13.2H7.8zM12.8 5.4h3.4v13.2h-3.4z" fill="currentColor"/></svg>
+      </button>
+      <button id="nextBtn" class="t-btn" aria-label="下一首"><img class="ui-ic" src="/static/ui/next.png" alt="下一首"></button>
+    </div>
+    <div class="seek">
+      <div class="seek-side">
+        <button id="dlBtn" class="side-btn" aria-label="添加到播放歌单" title="添加到播放歌单">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2v13.6"/><path d="M5.2 12h13.6"/></svg>
+        </button>
+        <span class="time" id="curTime">0:00</span>
+      </div>
+      <div class="seek-track" id="seekTrack"><div class="seek-fill" id="seekFill"></div><div class="seek-knob" id="seekKnob"></div></div>
+      <div class="seek-side">
+        <div class="vol" id="volWrap">
+          <svg class="vol-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 6.6a1.5 1.5 0 0 0-2.3-1.3L7.6 8.4H4.6A1.7 1.7 0 0 0 2.9 10.1v3.8a1.7 1.7 0 0 0 1.7 1.7h3l4.7 3.1a1.5 1.5 0 0 0 2.3-1.3z"/><path class="vol-arc" d="M17.4 9.4a4.1 4.1 0 0 1 0 5.2"/></svg>
+          <div class="vol-dial" id="volDial">
+            <svg viewBox="0 0 120 120" width="120" height="120">
+              <path class="dial-track" d="M32 98.1 A44 44 0 0 0 32 21.9"/>
+              <path class="dial-level" id="volArc" d="M32 98.1 A44 44 0 0 0 32 21.9"/>
+              <circle class="dial-knob" id="volKnob" cx="32" cy="98.1" r="5"/>
+            </svg>
+          </div>
+        </div>
+        <span class="time" id="durTime">0:00</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="np-right">
+    <div class="np-lyric" id="npLyric" data-empty="true">
+      <div class="ly-line" id="lyLine1"></div>
+      <div class="ly-line dim" id="lyLine2"></div>
+    </div>
+  </div>
+    <div class="np-cover" id="npCover"><button class="np-cover-play" id="coverPlay" type="button" aria-label="播放/暂停"><svg class="cg-play" viewBox="0 0 24 24" width="24" height="24"><path d="M8.2 5.4v13.2L19.2 12z" fill="currentColor"/></svg><svg class="cg-pause" viewBox="0 0 24 24" width="24" height="24"><path d="M7.8 5.4h3.4v13.2H7.8zM12.8 5.4h3.4v13.2h-3.4z" fill="currentColor"/></svg></button></div>
+  </footer>
+
+<audio id="audio" crossorigin="anonymous"></audio>
+<div class="toast" id="toast"></div>
+<div class="dl-menu" id="dlMenu" hidden>
+  <button type="button" data-act="reveal">查看文件所在位置</button>
+  <button type="button" data-act="delete">删除已下载文件</button>
+</div>
+<script src="/static/app.js?v=185"></script>
+<script src="/static/wall.js?v=8"></script>
+<script>
+(function () {
+  function api() { return (window.pywebview && window.pywebview.api) || null; }
+  document.querySelectorAll('.win-btn').forEach(function (btn) {
+    if (!btn.dataset.win) return;   /* 只处理最小化/关闭，齿轮交给设置脚本 */
+    btn.addEventListener('click', function () {
+      var a = api(); if (!a) return;
+      if (btn.dataset.win === 'close') a.close(); else a.minimize();
+    });
+  });
+  var NO_DRAG = 'button, a, input, select, textarea, label, img, svg, .win-btn, .seek, .vol, #volWrap, .np-right, .lyrics-panel, .settings, .toast, #queueList, .q-row, [data-nodrag]';
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;
+    /* 全屏（含沉浸全屏）里不再搬窗口，否则会把整块界面挪出屏幕 */
+    if (document.body.classList.contains('immersive-fs') || document.body.classList.contains('fs-mode')) return;
+    var t = e.target;
+    if (!t || !t.closest || t.closest(NO_DRAG)) return;
+    var a = api(); if (!a) return;
+    e.preventDefault();
+    /* 按住后真的移动了才拖窗口；只是点一下不进入拖拽，这样点击和拖动互不干扰 */
+    var sx = e.screenX, sy = e.screenY, started = false;
+    function cleanup() {
+      document.removeEventListener('pointermove', mv, true);
+      document.removeEventListener('pointerup', up, true);
+      document.removeEventListener('pointercancel', up, true);
+    }
+    function mv(ev) {
+      if (started) return;
+      if (Math.abs(ev.screenX - sx) + Math.abs(ev.screenY - sy) < 4) return;
+      started = true;
+      cleanup();
+      if (a.start_drag) { a.start_drag(); return; }
+      if (a.move_by) {
+        var last = { x: ev.screenX, y: ev.screenY };
+        function mv2(e2) {
+          a.move_by(e2.screenX - last.x, e2.screenY - last.y);
+          last.x = e2.screenX; last.y = e2.screenY;
+        }
+        function up2() {
+          document.removeEventListener('pointermove', mv2, true);
+          document.removeEventListener('pointerup', up2, true);
+          document.removeEventListener('pointercancel', up2, true);
+        }
+        a.move_by(ev.screenX - sx, ev.screenY - sy);
+        document.addEventListener('pointermove', mv2, true);
+        document.addEventListener('pointerup', up2, true);
+        document.addEventListener('pointercancel', up2, true);
+      }
+    }
+    function up() { cleanup(); }
+    document.addEventListener('pointermove', mv, true);
+    document.addEventListener('pointerup', up, true);
+    document.addEventListener('pointercancel', up, true);
+  }, true);
+})();
+</script>
+
+<script>
+/* 右上角设置面板：里面管理音乐源 */
+(function () {
+  var btn = document.getElementById('setBtn');
+  var panel = document.getElementById('settings');
+  var close = document.getElementById('settingsClose');
+  if (!btn || !panel) return;
+  function open() { panel.hidden = false; btn.classList.add('on'); }
+  function shut() { panel.hidden = true; btn.classList.remove('on'); }
+  /* 供沉浸模式里的「⋯」与设置里的入口调用：打开后定位到沉浸模式那一段 */
+  window.openSettings = function (anchorId) {
+    open();
+    if (!anchorId) return;
+    setTimeout(function () {
+      var target = document.getElementById(anchorId);
+      if (!target) return;
+      var card = target.closest('.settings-card') || panel;
+      var top = target.offsetTop - 58;
+      card.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }, 40);
+  };
+  window.shutSettings = shut;
+  btn.addEventListener('click', open);
+  if (close) close.addEventListener('click', shut);
+  panel.addEventListener('click', function (e) { if (e.target === panel) shut(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
+  /* 启动时若指针正好停在喇叭上，1 秒后把音量轮收起来，避免一开机就敞着 */
+  setTimeout(function () { var v = document.getElementById('volWrap'); if (v) v.classList.remove('open'); }, 1000);
+})();
+</script>
+
+<script>
+/* NASA 实时影像墙：每次进入页面都从后端取 NASA 官方影像库的最新图片 */
+(function () {
+  var wall = document.getElementById('nasaWall');
+  var grid = document.getElementById('nasaGrid');
+  var moreEl = document.getElementById('nasaMore');
+  var stamp = document.getElementById('nasaStamp');
+  if (!wall || !grid) return;
+
+  var LIMIT = 30;
+  var CACHE_KEY = 'nasaWallCache3';
+
+  function openLink(url) {
+    if (!url) return;
+    var api = window.pywebview && window.pywebview.api;
+    if (api && api.open_url) { api.open_url(url); return; }
+    window.open(url, '_blank');
+  }
+
+  function buildCard(item, index) {
+    var card = document.createElement('figure');
+    card.className = 'nasa-card';
+    card.title = item.title || '';
+
+    var img = document.createElement('img');
+    img.alt = item.title || 'NASA';
+    img.decoding = 'async';
+
+    var cap = document.createElement('figcaption');
+    cap.className = 'nasa-cap';
+    cap.textContent = (item.title || '').replace(/\s+/g, ' ');
+
+    var tag = document.createElement('span');
+    tag.className = 'nasa-src';
+    tag.textContent = item.label || '官方影像';
+
+    img.addEventListener('load', function () {
+      card.classList.add('loaded');
+    });
+    img.addEventListener('error', function () {
+      if (!img.dataset.fallback && item.full && item.full !== item.url) {
+        img.dataset.fallback = '1';
+        img.src = item.full;
+        return;
+      }
+      card.remove();
+    });
+
+    card.appendChild(img);
+    card.appendChild(tag);
+    card.appendChild(cap);
+    var r = (item.w && item.h) ? (item.w / item.h) : 1.5;
+    card.dataset.ar = (Math.max(0.62, Math.min(2.6, r))).toFixed(3);
+    card.addEventListener('click', function () { openLink(item.link); });
+    img.src = item.url;
+    return card;
+  }
+
+  /* 底部瀑布流：按行等高的「自由铺满」算法，宽高跟着图片比例走，行内不留空隙 */
+  function layoutMore() {
+    if (!moreEl) return;
+    var cards = Array.prototype.slice.call(moreEl.children);
+    if (!cards.length) return;
+    var W = moreEl.clientWidth;
+    if (!W) return;
+    var gap = 10;
+    var target = 196;
+    var i = 0;
+    while (i < cards.length) {
+      var row = [], sum = 0;
+      while (i < cards.length) {
+        var ar = parseFloat(cards[i].dataset.ar) || 1.5;
+        if (row.length && (sum + ar) * target + gap * row.length > W) break;
+        row.push(cards[i]); sum += ar; i++;
+      }
+      var avail = W - gap * (row.length - 1);
+      var h = avail / sum;
+      h = Math.max(148, Math.min(252, h));
+      var used = 0;
+      row.forEach(function (c) {
+        var a = parseFloat(c.dataset.ar) || 1.5;
+        var w = a * h;
+        c.style.width = w + 'px';
+        c.style.height = h + 'px';
+        used += w;
+      });
+      /* 行内误差收进最后一张，保证右边缘齐平 */
+      var last = row[row.length - 1];
+      if (last) last.style.width = (parseFloat(last.style.width) + (avail - used)) + 'px';
+    }
+    cards.forEach(function (c) { c.style.opacity = 1; });
+  }
+
+  /* 选一张最"扛得住"的图做左侧大图：偏好奇葩设备实景（望远镜/台站/探测器）+ 高分辨率横构图 */
+  function pickHero(list) {
+    /* 先严格筛：横构图、分辨率够高、比例正常 */
+    var strict = list.filter(function (it) {
+      var w = it.w || 0, h = it.h || 0;
+      if (!w || !h) return false;
+      var r = w / h;
+      return r >= 1.2 && r <= 2.15 && w >= 1500 && h >= 800;
+    });
+    var pool = strict.length ? strict : list.filter(function (it) {
+      var w = it.w || 0, h = it.h || 0;
+      return !w || !h ? true : (w / h >= 1.05 && w / h <= 2.6);
+    });
+    var best = null, bestScore = -1;
+    pool.forEach(function (it) {
+      if (!it || !it.url) return;
+      var w = it.w || 0, h = it.h || 0;
+      var r = w && h ? w / h : 1.4;
+      var score = (w && h ? w * h : 900 * 600);
+      if (r < 1.15) score *= 0.3;
+      if (r > 2.2) score *= 0.6;
+      if (r >= 1.25 && r <= 1.9) score *= 1.3;
+      var kind = (it.kind || '').toLowerCase();
+      if (kind === 'telescope') score *= 2.6;
+      else if (kind === 'station') score *= 2.0;
+      else if (kind === 'launch') score *= 1.8;
+      else if (kind === 'antenna') score *= 2.1;
+      else score *= 0.5;
+      if (/observatory|telescope|dish|antenna|array|station|paranal|alma|vlt|elt|fast|pad/i.test(it.title || '')) score *= 1.25;
+      if (/terrain|lunar surface|moon surface|rover comes into view|horizon|soil|regolith|flags?\b|interior|inside/i.test(it.title || '')) score *= 0.25;
+      score *= 0.8 + Math.random() * 0.3;
+      if (score > bestScore) { bestScore = score; best = it; }
+    });
+    return best || list[0];
+  }
+
+  function buildHero(item, onFail) {
+    var fig = document.createElement('figure');
+    fig.className = 'nasa-hero';
+    fig.title = item.title || '';
+
+    var img = document.createElement('img');
+    img.alt = item.title || '官方影像';
+    img.decoding = 'async';
+    img.addEventListener('load', function () {
+      if (img.naturalWidth < 320 || img.naturalHeight < 200) { fail(); return; }
+      fig.classList.add('loaded');
+    });
+    var done = false;
+    function fail() {
+      if (done) return;
+      done = true;
+      if (!img.dataset.fallback && item.full && item.full !== item.url) {
+        img.dataset.fallback = '1';
+        img.src = item.full;
+        done = false;
+        return;
+      }
+      fig.remove();
+      if (onFail) onFail();
+    }
+    img.addEventListener('error', fail);
+
+    var tag = document.createElement('span');
+    tag.className = 'nasa-src';
+    tag.textContent = item.label || '官方影像';
+
+    var cap = document.createElement('figcaption');
+    cap.className = 'nasa-cap';
+    cap.textContent = (item.title || '').replace(/\s+/g, ' ');
+
+    fig.appendChild(img);
+    fig.appendChild(tag);
+    fig.appendChild(cap);
+    fig.addEventListener('click', function () { openLink(item.link); });
+    img.src = item.url;
+    return fig;
+  }
+
+  /* 底图每次启动只选一次，本次使用期间不换；关掉重开才轮换 */
+  var bgEl = document.getElementById('appBg');
+  var bgLocked = false;
+  var bgUrl = null;
+  var bgFromPool = false;   // 临时用图集里的图顶上的，等星空底图池到了就换掉
+  /* 按底图亮度决定压暗强度：暗的夜景少压/提亮，亮的白天照旧压暗保证文字可读 */
+  var bgLumDone = {};
+  function tuneBackdrop(url) {
+    if (!url || bgLumDone[url]) return;
+    bgLumDone[url] = 1;
+    try {
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var cv = document.createElement('canvas');
+          cv.width = 32; cv.height = 24;
+          var cx = cv.getContext('2d');
+          cx.drawImage(im, 0, 0, 32, 24);
+          var d = cx.getImageData(0, 0, 32, 24).data;
+          var sum = 0;
+          for (var i = 0; i < d.length; i += 4) {
+            sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+          }
+          var L = sum / (d.length / 4);
+          document.body.setAttribute('data-bg-lum', L < 70 ? 'dark' : (L > 140 ? 'bright' : 'mid'));
+        } catch (e) { document.body.removeAttribute('data-bg-lum'); }
+      };
+      im.src = url;
+    } catch (e) {}
+  }
+  window.setHomePhotoBackdrop = function (url) {
+    if (!bgEl || !url) return;
+    if (!/^(\/api\/|https?:\/\/)/i.test(url)) return;
+    bgUrl = url;
+    bgFromPool = false;
+    bgLocked = true;
+    bgEl.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+    bgEl.classList.add('on');
+    tuneBackdrop(url);
+  };
+  function applySavedPhoto() {
+    if (!bgEl) return;
+    try {
+      var saved = JSON.parse(localStorage.getItem('homePhoto') || 'null');
+      var url = saved && (saved.full || saved.url);
+      if (!url || !/^(\/api\/|https?:\/\/)/i.test(url)) return;
+      window.setHomePhotoBackdrop(url);
+    } catch (e) {}
+  }
+  applySavedPhoto();
+  function setBackdrop(list, hero, bds) {
+    if (!bgEl) return;
+    var hasBgPool = !!(bds && bds.some(function (b) { return b && b.url; }));
+    if (bgLocked && !hasBgPool) return;
+    if (bgLocked && hasBgPool && !bgFromPool) return;
+    if (bgUrl && !(hasBgPool && bgFromPool)) { bgEl.style.backgroundImage = 'url("' + bgUrl + '")'; bgEl.classList.add('on'); tuneBackdrop(bgUrl); return; }
+
+    /* 优先用后端专门准备的「地球视角星空 + 天文台」高清实拍底图池 */
+    var cands = (bds || []).filter(function (b) { return b && b.url; }).map(function (b) { return b.url; });
+    if (cands.length) {
+      for (var k = cands.length - 1; k > 0; k--) {
+        var r2 = Math.floor(Math.random() * (k + 1));
+        var tt = cands[k]; cands[k] = cands[r2]; cands[r2] = tt;
+      }
+      var tryAt = function (idx) {
+        if (idx >= cands.length || bgLocked) return;
+        var cu = cands[idx];
+        bgUrl = cu;   // 先占位锁定，保证后面的主图/副图不会和底图撞图
+        var im = new Image();
+        im.onload = function () {
+          if (bgLocked) return;
+          if (im.naturalWidth && im.naturalWidth < 1600) { bgUrl = null; tryAt(idx + 1); return; }
+          bgUrl = cu;
+          bgEl.style.backgroundImage = 'url("' + cu + '")';
+          bgEl.classList.add('on');
+          tuneBackdrop(cu);
+          bgLocked = true;
+          bgFromPool = false;
+        };
+        im.onerror = function () { bgUrl = null; tryAt(idx + 1); };
+        im.src = cu;
+      };
+      tryAt(0);
+      return;
+    }
+
+    var pool = (list || []).filter(function (it) {
+      if (!it || it === hero || !it.url) return false;
+      if (hero && it.title && hero.title && it.title === hero.title) return false;
+      var w = it.w || 0, h = it.h || 0;
+      if (w && h) {
+        var r = w / h;
+        if (r < 1.15 || r > 2.5 || w < 1400) return false;
+      }
+      return true;
+    });
+    if (!pool.length) pool = (list || []).filter(function (it) { return it && it.url; });
+    if (!pool.length) return;
+    /* 底图优先用 NASA 的星空 / 星云 / 星系实拍，其次才是地面黄昏实景 */
+    function bgScore(it) {
+      var t = (it.title || '').toLowerCase();
+      var lab = (it.label || '');
+      var s = 1;
+      if (/nebula|galaxy|star cluster|star ?field|deep field|milky way|cosmic|supernova|infrared/i.test(t)) s += 3.2;
+      if (/星|空/.test(lab)) s += 0.4;
+      if (/nasa/i.test(lab)) s += 1.2;
+      if (/telescope|station|launch|antenna/i.test(it.kind || '')) s += 0.9;
+      if (/sunset|twilight|dusk|davis|blue sky|panorama|aerial/i.test(t)) s += 0.8;
+      if (/night|starry|star trail|long exposure/i.test(t)) s -= 0.4;
+      if (it.w && it.h) s += Math.min(1, (it.w * it.h) / 3.0e7);
+      return s;
+    }
+    pool.sort(function (a, b) {
+      var d = bgScore(b) - bgScore(a);
+      if (Math.abs(d) > 0.01) return d;
+      return ((b.w || 0) * (b.h || 0)) - ((a.w || 0) * (a.h || 0));
+    });
+    var pick = pool[0];
+    /* 用 2000px 的缩略原图，既够清晰又不会拖慢整页图片的加载 */
+    var url = pick.url || '';
+    var wide = url.replace(/\/\d+px-/, '/2000px-');
+    if (wide === url && pick.full) wide = pick.full;
+    bgUrl = wide;
+    bgFromPool = true;
+    var probe = new Image();
+    probe.onload = function () {
+      if (bgLocked && !bgFromPool) return;
+      bgEl.style.backgroundImage = 'url("' + wide + '")';
+      bgEl.classList.add('on');
+      bgLocked = true;
+      bgFromPool = true;
+    };
+    probe.onerror = function () {
+      if (wide === url) { bgUrl = null; return; }
+      var p2 = new Image();
+      p2.onload = function () {
+        bgUrl = url;
+        bgEl.style.backgroundImage = 'url("' + url + '")';
+        bgEl.classList.add('on');
+        bgLocked = true;
+        bgFromPool = true;
+      };
+      p2.onerror = function () { bgUrl = null; };
+      p2.src = url;
+    };
+    probe.src = wide;
+  }
+
+  function render(items, fetchedAt, bds) {
+    var picked = (items || []).filter(function (it) { return it && it.url; }).slice(0, LIMIT);
+    if (!picked.length) return;
+    /* 先把底图定下来，后面的主图 / 副图 / 小图都会避开它 */
+    setBackdrop(picked, null, bds);
+    /* 打乱顺序，让每次进入的排布也不一样 */
+    for (var i = picked.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = picked[i]; picked[i] = picked[j]; picked[j] = tmp;
+    }
+    grid.innerHTML = '';
+
+    /* 底图已经定下来的话，主图和副图都避开它，绝不能和底图撞图 */
+    var bgKey = bgUrl ? bgUrl.replace(/\/\d+px-/, '/') : null;
+    var usable = bgKey ? picked.filter(function (it) {
+      return (it.url || '').replace(/\/\d+px-/, '/') !== bgKey;
+    }) : picked;
+    if (usable.length < 3) usable = picked;
+
+    var hero = pickHero(usable);
+    var rest = usable.filter(function (it) { return it !== hero; });
+
+    if (hero) {
+      var queue = rest.slice();
+      var placeHero = function (item) {
+        var node = buildHero(item, function () {
+          if (!queue.length) return;
+          var next = queue.shift();
+          var i2 = rest.indexOf(next);
+          if (i2 >= 0) rest.splice(i2, 1);
+          var el = placeHero(next);
+          if (el && grid.firstChild) grid.insertBefore(el, grid.firstChild);
+        });
+        return node;
+      };
+      var heroEl = placeHero(hero);
+      if (heroEl) grid.appendChild(heroEl);
+    }
+
+    /* 右侧固定区域：一张完整的副图（比主图小、比下面的小图大） */
+    var sideItem = rest[0];
+    var tail = rest.slice(1);
+    if (sideItem) {
+      var side = document.createElement('figure');
+      side.className = 'nasa-side';
+      var sImg = document.createElement('img');
+      sImg.alt = sideItem.title || '';
+      sImg.src = sideItem.url;
+      sImg.onload = function () { side.classList.add('loaded'); };
+      side.appendChild(sImg);
+      if (sideItem.label) {
+        var sSrc = document.createElement('span');
+        sSrc.className = 'nasa-src';
+        sSrc.textContent = sideItem.label;
+        side.appendChild(sSrc);
+      }
+      var sCap = document.createElement('figcaption');
+      sCap.className = 'nasa-cap';
+      sCap.textContent = sideItem.title || '';
+      side.appendChild(sCap);
+      side.addEventListener('click', function () {
+        if (window.api && window.api.open_url && sideItem.page) window.api.open_url(sideItem.page);
+      });
+      grid.appendChild(side);
+    }
+
+    if (moreEl) {
+      moreEl.innerHTML = '';
+      tail.forEach(function (item, idx) {
+        moreEl.appendChild(buildCard(item, idx + 1));
+      });
+      layoutMore();
+    }
+
+    wall.hidden = false;
+    var ph = document.getElementById('placeholder');
+    if (ph) ph.scrollTop = 0;
+    if (stamp && fetchedAt) {
+      var d = new Date(fetchedAt * 1000);
+      var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+      stamp.textContent = '更新于 ' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    placeWall();
+    requestAnimationFrame(placeWall);
+    setTimeout(placeWall, 400);
+    setTimeout(placeWall, 1200);
+  }
+
+  function fromCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      return data && data.items && data.items.length ? data : null;
+    } catch (e) { return null; }
+  }
+
+  function saveCache(data) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  var cached = fromCache();
+  if (cached) render(cached.items, cached.fetched_at, cached.backdrops);
+
+  /* 主图/副图整体落位：图片最顶部压在「从下往上 4/7」那条水平线上 */
+  function placeWall() {
+    if (!grid || wall.hidden) return;
+    var wrap = document.querySelector('.results-wrap');
+    var st = wrap ? wrap.scrollTop : 0;
+    var ds = document.scrollingElement ? document.scrollingElement.scrollTop : 0;
+    if (st) wrap.scrollTop = 0;
+    if (ds) document.scrollingElement.scrollTop = 0;
+
+    var player = document.getElementById('player');
+    var phH = player ? player.getBoundingClientRect().height : 96;
+    /* 按视口高度下沉整一屏 + 64px 安全边距：不依赖容器实时测量（渲染早期量出来偏小会把图片拽回首屏） */
+    grid.style.marginTop = Math.max(0, Math.round(window.innerHeight + 64)) + 'px';
+
+    /* 滚上来之后主图/副图基本占满一屏（扣掉播放栏与上下留白），图片本身不裁剪 */
+    grid.style.height = Math.round(window.innerHeight - phH - 56) + 'px';
+
+    if (st) wrap.scrollTop = st;
+    if (ds) document.scrollingElement.scrollTop = ds;
+  }
+
+  var rzT = null;
+  window.addEventListener('resize', function () {
+    if (rzT) clearTimeout(rzT);
+    rzT = setTimeout(function () { layoutMore(); placeWall(); }, 160);
+  });
+
+  fetch('/api/nasa', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!data || !data.items || !data.items.length) return;
+      saveCache(data);
+      render(data.items, data.fetched_at, data.backdrops);
+    })
+    .catch(function () {
+      /* 断网时保留缓存或什么都不显示，不影响搜索 */
+    });
+})();
+</script>
+
+<script>
+/* 播放栏小行星带：真实碎石素材 + 谷神星 + 球体残片，透明条带失重漂浮，从右往左循环 */
+(function () {
+  var player = document.getElementById('player');
+  var cv = document.getElementById('belt');
+  if (!player || !cv) return;
+  var ctx = cv.getContext('2d');
+  var audio = document.getElementById('audio');
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var W = 0, H = 0, frags = [], offset = 0, clock = 0, lastT = 0, lastDraw = 0, dirty = true;
+  var cfg = { density: 100, scale: 1, speed: 2.1, lens: 0.62 };
+  var LOOP_SEC = 350;
+  var CERES_PERIOD = 420;
+  var ceresX = null, ceresWait = 0, ceresHit = null;
+
+  var TIERS = [
+    { src: '/static/belt/rak-1.png', size: 26 },
+    { src: '/static/belt/rak-2.png', size: 22 },
+    { src: '/static/belt/rak-3.png', size: 18 },
+    { src: '/static/belt/rak-4.png', size: 15 },
+    { src: '/static/belt/rak-5.png', size: 11 },
+    { src: '/static/belt/rak-6.png', size: 8 }
+  ];
+  var imgs = [], VAR = [], BALLS = [], SPHERES = [], CERES = null;
+  var BALL_SRC = ['/static/belt/ball-1.png', '/static/belt/ball-2.png', '/static/belt/ball-3.png'];
+  var SPHERE_SRC = ['/static/belt/sphere-1.png', '/static/belt/sphere-2.png'];
+  var BLURS = [0, 0.28, 0.62, 1.05];
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function gauss() { return (Math.random() + Math.random() + Math.random() + Math.random()) / 4 - 0.5; }
+  function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+
+  function tint(img, a) {
+    var c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    var g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = 'rgba(12,14,17,' + a + ')';
+    g.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+
+  function makeVariants(i) {
+    var t = TIERS[i], im = imgs[i], bake = Math.max(64, Math.ceil(t.size * 4));
+    var arr = [];
+    BLURS.forEach(function (bp) {
+      var c = document.createElement('canvas');
+      c.width = bake; c.height = bake;
+      var g = c.getContext('2d');
+      if (bp > 0) g.filter = 'blur(' + (bp * 4).toFixed(2) + 'px)';
+      g.drawImage(im, 0, 0, bake, bake);
+      g.filter = 'none';
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = 'rgba(12,14,17,0.22)';
+      g.fillRect(0, 0, bake, bake);
+      arr.push(c);
+    });
+    VAR[i] = arr;
+  }
+
+  function loadAll(done) {
+    var left = TIERS.length + 1 + BALL_SRC.length + SPHERE_SRC.length;
+    var ce = new Image();
+    ce.onload = function () { CERES = tint(ce, 0.30); if (--left === 0) done(); };
+    ce.onerror = function () { if (--left === 0) done(); };
+    ce.src = '/static/belt/ceres.png';
+    BALL_SRC.forEach(function (s, i) {
+      var b = new Image();
+      b.onload = function () { BALLS[i] = tint(b, 0.33); if (--left === 0) done(); };
+      b.onerror = function () { if (--left === 0) done(); };
+      b.src = s;
+    });
+    SPHERE_SRC.forEach(function (s, i) {
+      var sp = new Image();
+      sp.onload = function () { SPHERES[i] = tint(sp, 0.18); if (--left === 0) done(); };
+      sp.onerror = function () { if (--left === 0) done(); };
+      sp.src = s;
+    });
+    TIERS.forEach(function (t, i) {
+      var im = new Image();
+      im.onload = function () {
+        imgs[i] = im;
+        makeVariants(i);
+        if (--left === 0) done();
+      };
+      im.onerror = function () { if (--left === 0) done(); };
+      im.src = t.src;
+    });
+  }
+
+  function lensAt(sx) {
+    var c = Math.cos(Math.PI * (sx / W - 0.5));
+    if (c < 0) c = 0;
+    var e = Math.pow(c, 1.15);
+    return 1 - cfg.lens * (1 - e);
+  }
+
+  function build() {
+    frags = [];
+    var k = (cfg.density / 100) * Math.min(1.15, Math.max(0.7, W / 1420));
+
+    var LAYERS = [
+      { n: 780, s0: 2.8, s1: 7.0,  v: [3, 3, 2],    a: [0.18, 0.42], tier: [2, 3, 4, 5, 5], big: 0 },
+      { n: 380, s0: 5.0, s1: 14.0, v: [2, 1],       a: [0.30, 0.60], tier: [1, 2, 3, 4, 4, 5], big: 0 },
+      { n: 120, s0: 9.0, s1: 24.0, v: [0, 0, 1],   a: [0.60, 0.95], tier: [1, 2, 3, 3, 4], big: 0 },
+      { n: 5,   s0: 30.0, s1: 44.0, v: [0],        a: [0.85, 1.00], tier: [0, 1, 1], big: 1 },
+      { n: 7,   s0: 16.0, s1: 27.0, v: [1],        a: [0.60, 0.85], tier: [1, 2, 2], big: 1 }
+    ];
+
+    frags.push({
+      ceres: true, ti: -1, v: 0,
+      x: 0, y: 0.5,
+      size: 56 * cfg.scale,
+      rot: 0, spin: rnd(0.055, 0.072),
+      tz: rnd(0.50, 0.70), pz: rnd(0, 6.283), sq: 0.12,
+      alpha: 1,
+      bobA: 1.0, bobS: 0.09, phase: rnd(0, 6.283)
+    });
+
+    LAYERS.forEach(function (L) {
+      var n = Math.max(1, Math.round(L.n * k));
+      for (var i = 0; i < n; i++) {
+        frags.push({
+          ti: pick(L.tier),
+          v: pick(L.v),
+          x: rnd(0, W),
+          y: gauss() * 1.9 + 0.5,
+          size: rnd(L.s0, L.s1) * cfg.scale,
+          rot: rnd(-0.7, 0.7),
+          spin: L.s0 >= 30 ? rnd(0.10, 0.16) * (Math.random() < 0.5 ? -1 : 1)
+              : L.s0 >= 16 ? rnd(0.07, 0.13) * (Math.random() < 0.5 ? -1 : 1)
+              : L.s0 >= 9  ? rnd(0.030, 0.085) * (Math.random() < 0.5 ? -1 : 1)
+              : L.s0 >= 5  ? rnd(0.010, 0.045) * (Math.random() < 0.5 ? -1 : 1)
+              : rnd(0.004, 0.020) * (Math.random() < 0.5 ? -1 : 1),
+          alpha: rnd(L.a[0], L.a[1]),
+          tz: rnd(0.26, 0.85) * (Math.random() < 0.5 ? -1 : 1),
+          pz: rnd(0, 6.283),
+          sq: L.s0 >= 16 ? rnd(0.06, 0.10) : rnd(0.03, 0.07),
+          bobA: L.big ? rnd(0.8, 2.2) : rnd(0.3, 1.3),
+          bobS: rnd(0.06, 0.22),
+          phase: rnd(0, 6.283)
+        });
+      }
+    });
+
+    var nb = Math.max(2, Math.round(5 * k));
+    for (var bi = 0; bi < nb; bi++) {
+      frags.push({
+        ball: bi % BALL_SRC.length,
+        ti: -1, v: 0,
+        x: rnd(0, W),
+        y: gauss() * 1.7 + 0.5,
+        size: rnd(16, 28) * cfg.scale,
+        rot: rnd(-0.7, 0.7),
+        spin: rnd(0.05, 0.11) * (Math.random() < 0.5 ? -1 : 1),
+        tz: rnd(0.40, 0.70), pz: rnd(0, 6.283),
+        alpha: 1,
+        bobA: rnd(0.5, 1.4), bobS: rnd(0.08, 0.20), phase: rnd(0, 6.283)
+      });
+    }
+
+    var ns = Math.max(1, Math.round(2 * k));
+    for (var si = 0; si < ns; si++) {
+      var big = (si % 3 === 0);
+      frags.push({
+        sph: si % SPHERE_SRC.length,
+        ti: -1, v: 0,
+        x: rnd(0, W),
+        y: gauss() * 1.8 + 0.5,
+        size: (big ? rnd(23, 34) : rnd(12, 19)) * cfg.scale,
+        rot: rnd(0, 6.283),
+        spin: rnd(0.030, 0.075) * (Math.random() < 0.5 ? -1 : 1),
+        tz: rnd(0.35, 0.65), pz: rnd(0, 6.283),
+        alpha: 1,
+        bobA: rnd(0.5, 1.5), bobS: rnd(0.07, 0.20), phase: rnd(0, 6.283)
+      });
+    }
+  }
+
+  function resize() {
+    var r = player.getBoundingClientRect();
+    var nw = Math.round(r.width), nh = Math.round(r.height);
+    if (!nw || !nh) return;
+    W = nw; H = nh;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+    dirty = true;
+  }
+
+  function blit(src, x, y, size, r, sy) {
+    if (r || (sy && sy !== 1)) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (r) ctx.rotate(r);
+      if (sy && sy !== 1) ctx.scale(1, sy);
+      ctx.drawImage(src, -size / 2, -size / 2, size, size);
+      ctx.restore();
+    } else {
+      ctx.drawImage(src, x - size / 2, y - size / 2, size, size);
+    }
+  }
+
+  function sizeFor(f, lf) {
+    if (f.ceres) return f.size * (0.40 + 0.60 * lf);
+    if (f.sph != null) return f.size * (0.50 + 0.50 * lf);
+    if (f.ball != null) return f.size * (0.46 + 0.54 * lf);
+    return f.size * (0.38 + 0.62 * lf);
+  }
+  function limFor(f, size) {
+    if (f.ceres) return size * 0.5;
+    if (f.sph != null) return size * 0.5;
+    if (f.ball != null) return size * 0.62;
+    return size * 0.70;
+  }
+
+  function draw() {
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+    var mid = H * 0.5;
+    ceresHit = null;
+
+    for (var i = 0; i < frags.length; i++) {
+      var f = frags[i];
+      var isC = f.ceres, isB = f.ball != null, isS = f.sph != null;
+      var sx;
+      if (isC) {
+        if (ceresX === null) continue;
+        sx = ceresX;
+        if (sx < -90 || sx > W + 90) continue;
+      } else {
+        sx = ((f.x - offset) % W + W) % W;
+      }
+      var lf = lensAt(sx);
+      var size = sizeFor(f, lf);
+      if (isC || isB || isS) size *= 1 + 0.035 * Math.sin(clock * f.tz + f.pz);
+      var lim = limFor(f, size);
+      var y = mid + (f.y - 0.5) * H * (0.10 + 0.90 * lf)
+            + Math.sin(clock * f.bobS + f.phase) * f.bobA * (0.5 + 0.5 * lf);
+      if (y < lim) y = lim;
+      if (y > H - lim) y = H - lim;
+
+      var src = isC ? CERES : (isS ? SPHERES[f.sph] : (isB ? BALLS[f.ball] : (VAR[f.ti] ? VAR[f.ti][f.v] : imgs[f.ti])));
+      if (!src) continue;
+      ctx.globalAlpha = (isC || isB || isS) ? Math.min(1, 0.55 + 0.45 * lf) : Math.min(1, f.alpha * (0.40 + 0.60 * lf));
+      var r = f.rot + f.spin * clock;
+      var sy = (isC || isB || isS) ? 1 : 1 - (f.sq || 0) * (0.5 + 0.5 * Math.sin(clock * (f.tz || 0.5) + (f.pz || 0)));
+      blit(src, sx, y, size, r, sy);
+      if (isC) { ceresHit = { x: sx, y: y, r: size * 0.5 }; continue; }
+      if (sx < size) {
+        var lf2 = lensAt(sx + W);
+        var s2 = sizeFor(f, lf2);
+        var lim2 = limFor(f, s2);
+        var y2 = Math.min(H - lim2, Math.max(lim2, y));
+        blit(src, sx + W, y2, s2, r, sy);
+      } else if (sx > W - size) {
+        var lf3 = lensAt(sx - W);
+        var s3 = sizeFor(f, lf3);
+        var lim3 = limFor(f, s3);
+        var y3 = Math.min(H - lim3, Math.max(lim3, y));
+        blit(src, sx - W, y3, s3, r, sy);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(ts) {
+    if (!lastT) lastT = ts;
+    var dt = Math.min(0.05, (ts - lastT) / 1000);
+    lastT = ts;
+    var playing = audio && !audio.paused && !audio.ended;
+    if (playing) {
+      clock += dt;
+      var v = (W / LOOP_SEC) * cfg.speed;
+      offset = (offset + v * dt) % W;
+      dirty = true;
+      if (ceresX === null) {
+        ceresWait -= dt;
+        if (ceresWait <= 0) ceresX = W + 60;
+      } else {
+        ceresX -= v * dt;
+        if (ceresX < -90) {
+          ceresX = null;
+          ceresWait = Math.max(30, CERES_PERIOD - (W + 150) / v);
+        }
+      }
+    }
+    /* 30fps 上限：小行星带只在播放时滚动，暂停时只在有变化时画一帧 */
+    if (dirty && ts - lastDraw >= 33) { draw(); lastDraw = ts; dirty = false; }
+    requestAnimationFrame(frame);
+  }
+
+  /* 鼠标压在谷神星上，浮出蓝色发光小字 */
+  var tip = document.createElement('div');
+  tip.textContent = '逮到你了，谷神星！';
+  tip.style.cssText = 'position:fixed;left:0;top:0;z-index:40;pointer-events:none;opacity:0;' +
+    'transform:translate(-50%,-140%);transition:opacity .22s ease;white-space:nowrap;' +
+    'font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px;' +
+    'color:#cfe4ff;text-shadow:0 0 5px rgba(58,140,255,.95),0 0 13px rgba(30,110,255,.85),0 0 26px rgba(20,90,255,.55)';
+  document.body.appendChild(tip);
+
+  /* 播放键永远最高优先级：鼠标压在谷神星上也不收起播放键；
+     彩蛋只是不能压在「上一首 / 播放 / 下一首 + 进度条」这块功能键区域上，
+     播放栏其它位置（含谷神星漂过的地方）都可以正常露头 */
+  function ceresUnderCursor(e, b) {
+    if (!ceresHit) return false;
+    var mx = e.clientX - b.left, my = e.clientY - b.top;
+    var dx = mx - ceresHit.x, dy = my - ceresHit.y;
+    return (dx * dx + dy * dy) <= (ceresHit.r + 4) * (ceresHit.r + 4);
+  }
+  /* 只有指针真正压在某个可操作控件（切歌 / 播放 / 添加 / 音量 / 进度条）上方时，
+     那一小块才让位给控件；这些控件之间的空隙、以及播放栏其它地方都照常触发彩蛋 */
+  var HOT_SEL = '#prevBtn, #playBtn, #nextBtn, #dlBtn, #volWrap, #seekTrack';
+  function overKeyArea(e) {
+    var els = document.querySelectorAll(HOT_SEL);
+    for (var i = 0; i < els.length; i++) {
+      var r = els[i].getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (e.clientX >= r.left - 2 && e.clientX <= r.right + 2 &&
+          e.clientY >= r.top - 2 && e.clientY <= r.bottom + 2) return true;
+    }
+    return false;
+  }
+  function updateCtrl(e) {
+    var b = player.getBoundingClientRect();
+    var inside = e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top - 4 && e.clientY <= b.bottom;
+    var hide = !inside;
+    if (player.classList.contains('ctrl-hidden') !== hide) {
+      player.classList.toggle('ctrl-hidden', hide);
+    }
+    if (!hide && ceresUnderCursor(e, b) && !overKeyArea(e)) {
+      tip.style.left = (b.left + ceresHit.x) + 'px';
+      tip.style.top = (b.top + ceresHit.y - ceresHit.r * 0.4) + 'px';
+      tip.style.opacity = '1';
+    } else {
+      tip.style.opacity = '0';
+    }
+  }
+  window.addEventListener('mousemove', updateCtrl);
+  /* 指针离开整个窗口时，同样收起播放组件（此时不会再有 mousemove） */
+  function hideCtrlNow(){ player.classList.add('ctrl-hidden'); }
+  document.addEventListener('mouseout', function(e){ if(!e.relatedTarget && !e.toElement) hideCtrlNow(); });
+  document.addEventListener('mouseleave', hideCtrlNow);
+  window.addEventListener('blur', hideCtrlNow);
+  player.classList.add('ctrl-hidden');
+
+  if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(player);
+  else window.addEventListener('resize', resize);
+
+  loadAll(function () {
+    resize();
+    requestAnimationFrame(frame);
+  });
+})();
+</script>
+
+
+<script>
+/* 设置 → 播放模式：按顺序 / 单曲循环 / 随机，单选并记住 */
+(function () {
+  var wrap = document.getElementById('modeChips');
+  if (!wrap) return;
+  var MODES = [
+    { id: 'seq', label: '按顺序播放' },
+    { id: 'one', label: '单曲循环' },
+    { id: 'shuffle', label: '随机播放' }
+  ];
+  function cur() {
+    var api = window.__playMode;
+    if (api && api.get) return api.get();
+    try {
+      var m = localStorage.getItem('playMode');
+      return (m === 'one' || m === 'shuffle') ? m : 'seq';
+    } catch (e) { return 'seq'; }
+  }
+  function paint(id) {
+    Array.prototype.forEach.call(wrap.querySelectorAll('.chip'), function (c) {
+      c.classList.toggle('on', c.dataset.id === (id || 'seq'));
+    });
+  }
+  MODES.forEach(function (m) {
+    var chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip';
+    chip.dataset.id = m.id;
+    chip.textContent = m.label;
+    chip.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (chip.classList.contains('on')) return;
+      var api = window.__playMode;
+      var v = (api && api.set) ? api.set(m.id) : m.id;
+      paint(v || m.id);
+    });
+    wrap.appendChild(chip);
+  });
+  paint(cur());
+})();
+</script>
+
+<div id="fsVeil"></div>
+</body>

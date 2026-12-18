@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Voyager 1</title>
+  <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Long magnetometer boom -->
+    <path d="M126 116 207 23" stroke-width="8"/>
+    <path d="M121 119 130 108M202 29l10 8" stroke-width="3"/>
+    <!-- High-gain dish -->
+    <path d="M119 91c-17-5-34 8-39 28-5 21 6 48 22 56 14 7 35-2 44-20 11-22 6-49-10-59-5-3-11-5-17-5Z" fill="#000" stroke-width="3"/>
+    <!-- Main bus and support truss -->
+    <path d="m105 158-15 16 17 10 16-15M126 159l16 10-8 17-18-8" fill="#000" stroke-width="4"/>
+    <path d="m112 166 20-23M105 170l-13-19 13-15M119 177l-14 19 18 10" stroke-width="4"/>
+    <!-- Radio antenna and feed -->
+    <path d="M92 132 35 107M97 126 65 91M91 137 72 145" stroke-width="4"/>
+    <circle cx="95" cy="133" r="5" fill="#000" stroke="none"/>
+    <!-- Lower instrument boom and simplified sensor package -->
+    <path d="m137 174 13 43M145 191l20-6M148 202l19-6M151 213l-11 15 8 12 17-3 7-12-10-12" fill="#000" stroke-width="5"/>
+    <path d="m145 187 12-4M149 199l13-4M153 211l12-4" stroke="#fff" stroke-width="2"/>
+  </g>
+</svg>
